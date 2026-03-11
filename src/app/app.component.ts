@@ -111,8 +111,15 @@ class ThemeToggleControl implements IControl {
   template: `
     <div id="map"></div>
 
-    <div class="map-overlay">
-      <strong>MapLibre + PMTiles</strong>
+    <button class="info-toggle-btn" (click)="toggleInfo()">
+      <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+    </button>
+
+    <div class="map-overlay" *ngIf="isInfoVisible">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <strong>MapLibre + PMTiles</strong>
+        <button (click)="toggleInfo()" style="cursor: pointer; background: none; border: none; font-size: 16px; line-height: 1;">&times;</button>
+      </div>
 
       <div>
         PMTiles URL:
@@ -144,6 +151,44 @@ class ThemeToggleControl implements IControl {
     :host {
       display: block;
       height: 100%;
+      position: relative;
+    }
+
+    .info-toggle-btn {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      color: #333;
+    }
+
+    .info-toggle-btn:hover {
+      background: #f0f0f0;
+    }
+
+    .map-overlay {
+      position: absolute;
+      bottom: 70px;
+      left: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 15px;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      z-index: 1000;
+      font-family: sans-serif;
+      font-size: 13px;
+      max-width: 300px;
+      pointer-events: auto;
     }
   `
 })
@@ -157,6 +202,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   tileTypeLabel?: string;
   statusMessage?: string;
   isDarkTheme = false;
+  isInfoVisible = false;
   private buildingLayerId?: string;
 
   private map?: Map;
@@ -167,6 +213,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.map?.remove();
+  }
+
+  toggleInfo(): void {
+    this.isInfoVisible = !this.isInfoVisible;
   }
 
   private async initializeMap(): Promise<void> {

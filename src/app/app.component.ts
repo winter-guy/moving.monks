@@ -3,7 +3,7 @@ import { NgIf } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import maplibregl, { Map } from 'maplibre-gl';
 import { PMTiles, Protocol, TileType } from 'pmtiles';
-import layers from 'protomaps-themes-base';
+import { layers, LIGHT } from '@protomaps/basemaps';
 
 const PMTILES_URL = 'https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/_durgapur.pmtiles';
 const SOURCE_ID = 'durgapur-pmtiles';
@@ -92,7 +92,8 @@ export class AppComponent {
         container: 'map',
         style: {
           version: 8,
-          glyphs: 'https://cdn.protomaps.com/fonts/pbf/{fontstack}/{range}.pbf',
+          glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
+          sprite: 'https://protomaps.github.io/basemaps-assets/sprites/v4/light',
           sources: {
             'protomaps': {
               type: 'vector',
@@ -100,14 +101,14 @@ export class AppComponent {
               attribution: '<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org">OpenStreetMap</a>'
             }
           },
-          layers: layers('protomaps', 'light', 'en')
+          layers: layers('protomaps', LIGHT, { lang: 'en' })
         },
-        center: [0, 0],
-        zoom: 2
+        center: [87.3119, 23.5204],
+        zoom: 13
       });
 
       this.map.on('load', () => {
-        if (parsedBounds && parsedBounds.length === 4 && parsedBounds.every((value) => Number.isFinite(value))) {
+        /* if (parsedBounds && parsedBounds.length === 4 && parsedBounds.every((value) => Number.isFinite(value))) {
           const [minLon, minLat, maxLon, maxLat] = parsedBounds;
           this.map?.fitBounds(
             [
@@ -116,7 +117,7 @@ export class AppComponent {
             ],
             { padding: 40, duration: 800 }
           );
-        }
+        } */
 
         if (isVector && metadata) {
           const vectorLayers = (metadata as { vector_layers?: Array<{ id: string }> })?.vector_layers;

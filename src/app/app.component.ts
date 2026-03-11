@@ -105,15 +105,49 @@ class ThemeToggleControl implements IControl {
   }
 }
 
+class InfoToggleControl implements IControl {
+  private _map?: maplibregl.Map;
+  private _container?: HTMLElement;
+  private _button?: HTMLButtonElement;
+  private toggleCallback: () => void;
+
+  constructor(toggleCallback: () => void) {
+    this.toggleCallback = toggleCallback;
+  }
+
+  onAdd(map: maplibregl.Map) {
+    this._map = map;
+    this._container = document.createElement('div');
+    this._container.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+
+    this._button = document.createElement('button');
+    this._button.className = 'maplibregl-ctrl-icon';
+    this._button.type = 'button';
+    this._button.title = 'Toggle Info Panel';
+    
+    this._button.innerHTML = '<svg style="width: 15px; height: 15px; margin: 7px auto; display: block; color: #333;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+
+    this._button.onclick = () => {
+      this.toggleCallback();
+    };
+
+    this._container.appendChild(this._button);
+    return this._container;
+  }
+
+  onRemove() {
+    this._container?.parentNode?.removeChild(this._container);
+    this._map = undefined;
+  }
+}
+
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, NgIf],
   template: `
     <div id="map"></div>
 
-    <button class="info-toggle-btn" (click)="toggleInfo()">
-      <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-    </button>
+
 
     <div class="map-overlay" *ngIf="isInfoVisible">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -154,31 +188,9 @@ class ThemeToggleControl implements IControl {
       position: relative;
     }
 
-    .info-toggle-btn {
-      position: absolute;
-      bottom: 20px;
-      left: 20px;
-      z-index: 1000;
-      background: white;
-      border: none;
-      border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-      cursor: pointer;
-      color: #333;
-    }
-
-    .info-toggle-btn:hover {
-      background: #f0f0f0;
-    }
-
     .map-overlay {
       position: absolute;
-      bottom: 70px;
+      bottom: 20px;
       left: 20px;
       background: rgba(255, 255, 255, 0.9);
       padding: 15px;
@@ -231,6 +243,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
       this.createMap();
 
+      this.map?.addControl(new InfoToggleControl(() => this.toggleInfo()), 'top-right');
       this.map?.addControl(new ThemeToggleControl(this.isDarkTheme, () => this.toggleTheme()), 'top-right');
       this.map?.addControl(new ResetControl([87.31857, 23.54025], 12.76), 'top-right');
       this.map?.addControl(new maplibregl.NavigationControl(), 'top-right');

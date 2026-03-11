@@ -3,7 +3,7 @@ import { NgIf } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import maplibregl, { Map, IControl } from 'maplibre-gl';
 import { PMTiles, Protocol, TileType } from 'pmtiles';
-import { layers, LIGHT } from '@protomaps/basemaps';
+import { layers, LIGHT, DARK } from '@protomaps/basemaps';
 
 const PMTILES_URL =
   'https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/_durgapur.pmtiles';
@@ -52,6 +52,56 @@ class ResetControl implements IControl {
   onRemove() {
     this._container?.parentNode?.removeChild(this._container);
     this._map = undefined;
+  }
+}
+
+class ThemeToggleControl implements IControl {
+  private _map?: maplibregl.Map;
+  private _container?: HTMLElement;
+  private _button?: HTMLButtonElement;
+  private toggleCallback: () => void;
+  private isDark: boolean;
+
+  constructor(isDark: boolean, toggleCallback: () => void) {
+    this.isDark = isDark;
+    this.toggleCallback = toggleCallback;
+  }
+
+  onAdd(map: maplibregl.Map) {
+    this._map = map;
+    this._container = document.createElement('div');
+    this._container.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+
+    this._button = document.createElement('button');
+    this._button.className = 'maplibregl-ctrl-icon';
+    this._button.type = 'button';
+    this._button.title = 'Toggle Theme';
+    this._updateIcon();
+
+    this._button.onclick = () => {
+      this.isDark = !this.isDark;
+      this._updateIcon();
+      this.toggleCallback();
+    };
+
+    this._container.appendChild(this._button);
+    return this._container;
+  }
+
+  onRemove() {
+    this._container?.parentNode?.removeChild(this._container);
+    this._map = undefined;
+  }
+
+  private _updateIcon() {
+    if (!this._button) return;
+    
+    // Sun icon for dark mode (switch to light), Moon icon for light mode (switch to dark)
+    if (this.isDark) {
+      this._button.innerHTML = '<svg style="width: 15px; height: 15px; margin: 7px auto; display: block; color: #333;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+    } else {
+      this._button.innerHTML = '<svg style="width: 15px; height: 15px; margin: 7px auto; display: block; color: #333;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+    }
   }
 }
 
@@ -106,6 +156,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   vectorLayers: string[] = [];
   tileTypeLabel?: string;
   statusMessage?: string;
+  isDarkTheme = false;
+  private buildingLayerId?: string;
 
   private map?: Map;
 
@@ -122,12 +174,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.setupProtocol();
 
       const { metadata, header, buildingLayer } = await this.loadTileInfo();
+      this.buildingLayerId = buildingLayer;
 
       const isVector = this.detectVectorTiles(metadata, header);
       this.setTileTypeLabel(header?.tileType);
 
-      this.createMap(buildingLayer);
+      this.createMap();
 
+      this.map?.addControl(new ThemeToggleControl(this.isDarkTheme, () => this.toggleTheme()), 'top-right');
       this.map?.addControl(new ResetControl([87.31857, 23.54025], 12.76), 'top-right');
       this.map?.addControl(new maplibregl.NavigationControl(), 'top-right');
 
@@ -202,8 +256,20 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private createMap(buildingLayer: string): void {
-    const baseLayers = layers('protomaps', LIGHT, { lang: 'en' });
+  toggleTheme(): void {
+    this.isDarkTheme = !this.isDarkTheme;
+    if (this.map && this.buildingLayerId) {
+      this.map.setStyle(this.getMapStyle(this.buildingLayerId, this.isDarkTheme ? 'dark' : 'light'));
+    }
+  }
+
+  private getMapStyle(buildingLayer: string, theme: 'light' | 'dark'): any {
+    const basemapTheme = theme === 'dark' ? DARK : LIGHT;
+    const baseLayers = layers('protomaps', basemapTheme, { lang: 'en' });
+    
+    const buildingFill = theme === 'dark' ? '#333' : '#d9d9d9';
+    const buildingOutline = theme === 'dark' ? '#111' : '#888';
+
     const customBuildingLayer = {
       id: "buildings",
       type: "fill",
@@ -211,8 +277,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       "source-layer": buildingLayer,
       minzoom: 12,
       paint: {
-        "fill-color": "#d9d9d9",
-        "fill-outline-color": "#888"
+        "fill-color": buildingFill,
+        "fill-outline-color": buildingOutline
       }
     };
 
@@ -221,34 +287,32 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       finalLayers.push(customBuildingLayer);
     }
 
+    return {
+      version: 8,
+      glyphs: 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
+      sprite: `https://protomaps.github.io/basemaps-assets/sprites/v4/${theme}`,
+      sources: {
+        protomaps: {
+          type: 'vector',
+          url: `pmtiles://${PMTILES_URL}`,
+          attribution:
+            '<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org">OpenStreetMap</a>'
+        },
+        buildings: {
+          type: 'vector',
+          url: `pmtiles://${BUILDING_URL}`
+        }
+      },
+      layers: finalLayers as any
+    };
+  }
+
+  private createMap(): void {
+    if (!this.buildingLayerId) return;
+
     this.map = new maplibregl.Map({
       container: 'map',
-
-      style: {
-        version: 8,
-
-        glyphs:
-          'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
-
-        sprite:
-          'https://protomaps.github.io/basemaps-assets/sprites/v4/light',
-
-        sources: {
-          protomaps: {
-            type: 'vector',
-            url: `pmtiles://${PMTILES_URL}`,
-            attribution:
-              '<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org">OpenStreetMap</a>'
-          },
-          buildings: {
-            type: 'vector',
-            url: `pmtiles://${BUILDING_URL}`
-          }
-        },
-
-        layers: finalLayers as any
-      },
-
+      style: this.getMapStyle(this.buildingLayerId, this.isDarkTheme ? 'dark' : 'light'),
       center: [87.31857, 23.54025],
       zoom: 12.76
     });

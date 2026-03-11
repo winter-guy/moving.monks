@@ -8,10 +8,14 @@ import { layers, LIGHT } from '@protomaps/basemaps';
 const PMTILES_URL =
   'https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/_durgapur.pmtiles';
 
+const BUILDING_URL =
+  'https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/durgapur_buildings.pmtiles';
+
 const SOURCE_ID = 'durgapur-pmtiles';
 
 const protocol = new Protocol();
 const pmtiles = new PMTiles(PMTILES_URL);
+const buildingTiles = new PMTiles(BUILDING_URL);
 
 let protocolAdded = false;
 
@@ -117,12 +121,12 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     try {
       this.setupProtocol();
 
-      const { metadata, header } = await this.loadTileInfo();
+      const { metadata, header, buildingLayer } = await this.loadTileInfo();
 
       const isVector = this.detectVectorTiles(metadata, header);
       this.setTileTypeLabel(header?.tileType);
 
-      this.createMap();
+      this.createMap(buildingLayer);
 
       this.map?.addControl(new ResetControl([87.31857, 23.54025], 12.76), 'top-right');
       this.map?.addControl(new maplibregl.NavigationControl(), 'top-right');
@@ -156,15 +160,19 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }
 
     protocol.add(pmtiles);
+    protocol.add(buildingTiles);
   }
 
   private async loadTileInfo() {
-    const [metadata, header] = await Promise.all([
+    const [metadata, header, buildingMeta] = await Promise.all([
       pmtiles.getMetadata(),
-      pmtiles.getHeader()
+      pmtiles.getHeader(),
+      buildingTiles.getMetadata()
     ]);
 
-    return { metadata, header };
+    const buildingLayer = (buildingMeta as any)?.vector_layers?.[0]?.id ?? "buildings";
+
+    return { metadata, header, buildingLayer };
   }
 
   private setTileTypeLabel(tileType?: TileType): void {
@@ -194,7 +202,25 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private createMap(): void {
+  private createMap(buildingLayer: string): void {
+    const baseLayers = layers('protomaps', LIGHT, { lang: 'en' });
+    const customBuildingLayer = {
+      id: "buildings",
+      type: "fill",
+      source: "buildings",
+      "source-layer": buildingLayer,
+      minzoom: 12,
+      paint: {
+        "fill-color": "#d9d9d9",
+        "fill-outline-color": "#888"
+      }
+    };
+
+    let finalLayers = baseLayers.map(l => l.id === "buildings" ? customBuildingLayer : l);
+    if (!baseLayers.some(l => l.id === "buildings")) {
+      finalLayers.push(customBuildingLayer);
+    }
+
     this.map = new maplibregl.Map({
       container: 'map',
 
@@ -213,10 +239,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
             url: `pmtiles://${PMTILES_URL}`,
             attribution:
               '<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org">OpenStreetMap</a>'
+          },
+          buildings: {
+            type: 'vector',
+            url: `pmtiles://${BUILDING_URL}`
           }
         },
 
-        layers: layers('protomaps', LIGHT, { lang: 'en' })
+        layers: finalLayers as any
       },
 
       center: [87.31857, 23.54025],

@@ -1,7 +1,7 @@
 import { Component, AfterViewInit, OnDestroy } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
-import maplibregl, { Map } from 'maplibre-gl';
+import maplibregl, { Map, IControl } from 'maplibre-gl';
 import { PMTiles, Protocol, TileType } from 'pmtiles';
 import { layers, LIGHT } from '@protomaps/basemaps';
 
@@ -14,6 +14,42 @@ const protocol = new Protocol();
 const pmtiles = new PMTiles(PMTILES_URL);
 
 let protocolAdded = false;
+
+class ResetControl implements IControl {
+  private _map?: maplibregl.Map;
+  private _container?: HTMLElement;
+  private _center: [number, number];
+  private _zoom: number;
+
+  constructor(center: [number, number], zoom: number) {
+    this._center = center;
+    this._zoom = zoom;
+  }
+
+  onAdd(map: maplibregl.Map) {
+    this._map = map;
+    this._container = document.createElement('div');
+    this._container.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+    
+    const button = document.createElement('button');
+    button.className = 'maplibregl-ctrl-icon';
+    button.type = 'button';
+    button.title = 'Reset to default view';
+    button.innerHTML = '<svg style="width: 15px; height: 15px; margin: 7px auto; display: block; color: #333;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>';
+    
+    button.onclick = () => {
+      this._map?.flyTo({ center: this._center, zoom: this._zoom });
+    };
+
+    this._container.appendChild(button);
+    return this._container;
+  }
+
+  onRemove() {
+    this._container?.parentNode?.removeChild(this._container);
+    this._map = undefined;
+  }
+}
 
 @Component({
   selector: 'app-root',
@@ -88,6 +124,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
       this.createMap();
 
+      this.map?.addControl(new ResetControl([87.31857, 23.54025], 12.76), 'top-right');
       this.map?.addControl(new maplibregl.NavigationControl(), 'top-right');
 
       this.map?.on('load', () => {

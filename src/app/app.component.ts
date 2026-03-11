@@ -30,13 +30,13 @@ class ResetControl implements IControl {
     this._map = map;
     this._container = document.createElement('div');
     this._container.className = 'maplibregl-ctrl maplibregl-ctrl-group';
-    
+
     const button = document.createElement('button');
     button.className = 'maplibregl-ctrl-icon';
     button.type = 'button';
     button.title = 'Reset to default view';
     button.innerHTML = '<svg style="width: 15px; height: 15px; margin: 7px auto; display: block; color: #333;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>';
-    
+
     button.onclick = () => {
       this._map?.flyTo({ center: this._center, zoom: this._zoom });
     };

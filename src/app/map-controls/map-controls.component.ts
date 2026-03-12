@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ElementRef, HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-map-controls',
   standalone: true,
   template: `
-    <div class="gm-layer-wrapper" (mouseenter)="isMenuOpen = true" (mouseleave)="isMenuOpen = false">
-      <button class="gm-layer-button" [class.active]="isMenuOpen" title="Map Controls">
+    <div class="gm-layer-wrapper">
+      <button class="gm-layer-button" [class.active]="isMenuOpen" title="Map Controls" (click)="isMenuOpen = !isMenuOpen">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>
       </button>
 
@@ -171,11 +171,22 @@ export class MapControlsComponent {
 
   isMenuOpen = false;
 
+  constructor(private eRef: ElementRef) {}
+
+  @HostListener('document:click', ['$event'])
+  clickout(event: Event) {
+    if (this.isMenuOpen && !this.eRef.nativeElement.contains(event.target)) {
+      this.isMenuOpen = false;
+    }
+  }
+
   toggleLayer(layerId: string) {
     this.onLayerToggle.emit(layerId);
+    this.isMenuOpen = false;
   }
 
   toggleTheme(t: 'light' | 'dark') {
     this.onThemeToggle.emit(t);
+    this.isMenuOpen = false;
   }
 }

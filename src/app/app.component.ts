@@ -18,7 +18,7 @@ const BUILDING_URL =
   "https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/ms_google_osm_durgapur_buildings.pmtiles";
 
 const LABELS_URL =
-  "https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/osm/osm-durgapur_labels.pmtiles";
+  "https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/osm/osm_durgapur.pmtiles";
 
 const DEFAULT_BUILDING_LAYER_ID = "buildings";
 const DEFAULT_LABEL_LAYER_ID = "labels";
@@ -66,7 +66,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   toggleLayerClick(layerId: string) {
     if (!this.map) return;
-    
+
     let isChecked = false;
     if (layerId === 'buildings') {
       this.showBuildings = !this.showBuildings;
@@ -184,10 +184,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       },
     };
 
-    const finalLayers = baseLayers.map((l) =>
-      l.id === "buildings" ? buildingLayer : l
+    const finalLayers = baseLayers.filter(
+      (l) => !["earth", "buildings", "pois"].includes(l.id)
     );
 
+    finalLayers.push(buildingLayer);
     finalLayers.push(labelLayer);
 
     return {
@@ -226,7 +227,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         el.classList.add('maplibregl-ctrl');
         return el;
       },
-      onRemove: () => {}
+      onRemove: () => { }
     }, 'top-right');
 
     this.map.addControl(new maplibregl.NavigationControl(), "top-right");

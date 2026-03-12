@@ -158,17 +158,24 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       minzoom: 14,
       layout: {
         "text-field": ["get", "name"],
-        "text-size": 12,
-        "text-offset": [0, 0.8],
-        "text-anchor": "top",
-        "icon-image": "marker",
-        "icon-size": 0.6,
-        "icon-allow-overlap": false,
+        "text-font": ["Noto Sans Regular"],
+        "text-size": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          15, 10,
+          18, 14,
+        ],
       },
       paint: {
-        "text-color": "#333",
-        "text-halo-color": "#ffffff",
-        "text-halo-width": 1.5,
+        "text-color": [
+          "case",
+          ["has", "leisure"],
+          "#20834D",
+          "#5c5c5c"
+        ],
+        "text-halo-color": "#e2dfda",
+        "text-halo-width": 1,
       },
     };
 

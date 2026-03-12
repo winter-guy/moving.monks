@@ -9,7 +9,8 @@ const PMTILES_URL =
   'https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/_durgapur.pmtiles';
 
 const BUILDING_URL =
-  'https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/durgapur_buildings.pmtiles';
+  'https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/ms_google_osm_durgapur_buildings.pmtiles';
+// 'https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/durgapur_buildings.pmtiles';
 
 const SOURCE_ID = 'durgapur-pmtiles';
 
@@ -95,7 +96,7 @@ class ThemeToggleControl implements IControl {
 
   private _updateIcon() {
     if (!this._button) return;
-    
+
     // Sun icon for dark mode (switch to light), Moon icon for light mode (switch to dark)
     if (this.isDark) {
       this._button.innerHTML = '<svg style="width: 15px; height: 15px; margin: 7px auto; display: block; color: #333;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
@@ -124,7 +125,7 @@ class InfoToggleControl implements IControl {
     this._button.className = 'maplibregl-ctrl-icon';
     this._button.type = 'button';
     this._button.title = 'Toggle Info Panel';
-    
+
     this._button.innerHTML = '<svg style="width: 15px; height: 15px; margin: 7px auto; display: block; color: #333;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
 
     this._button.onclick = () => {
@@ -329,7 +330,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private getMapStyle(buildingLayer: string, theme: 'light' | 'dark'): any {
     const basemapTheme = theme === 'dark' ? DARK : LIGHT;
     const baseLayers = layers('protomaps', basemapTheme, { lang: 'en' });
-    
+
     const buildingFill = theme === 'dark' ? '#333' : '#d9d9d9';
     const buildingOutline = theme === 'dark' ? '#111' : '#888';
 
@@ -345,10 +346,48 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       }
     };
 
+    const commercialBuildings = {
+      id: "commercial-buildings",
+      type: "fill",
+      source: "buildings",
+      "source-layer": buildingLayer,
+      minzoom: 13,
+      filter: [
+        "in",
+        ["get", "building"],
+        ["literal", ["commercial", "retail", "office"]]
+      ],
+      paint: {
+        "fill-color": "#ff8c00",
+        "fill-opacity": 0.7,
+        "fill-outline-color": "#cc6e00"
+      }
+    };
+
+    const poiLayer: maplibregl.LayerSpecification = {
+      id: "commercial-poi",
+      type: "symbol",
+      source: "protomaps",
+      "source-layer": buildingLayer,
+      minzoom: 14,
+      filter: [
+        "in",
+        ["get", "kind"],
+        ["literal", ["restaurant", "bank", "hospital", "school", "shop"]]
+      ],
+      paint: {
+        "text-color": "#333"
+      }
+    };
+
+
+
     let finalLayers = baseLayers.map(l => l.id === "buildings" ? customBuildingLayer : l);
     if (!baseLayers.some(l => l.id === "buildings")) {
       finalLayers.push(customBuildingLayer);
     }
+    finalLayers.push(commercialBuildings);
+    // finalLayers.push(poiLayer);
 
     return {
       version: 8,

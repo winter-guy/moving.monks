@@ -2,10 +2,11 @@ import { Component, AfterViewInit, OnDestroy } from "@angular/core";
 import maplibregl, {
   Map,
   LayerSpecification,
-  SymbolLayerSpecification,
+  StyleSpecification,
 } from "maplibre-gl";
 import { PMTiles, Protocol } from "pmtiles";
-import { layers, LIGHT } from "@protomaps/basemaps";
+import { layers, LIGHT, DARK } from "@protomaps/basemaps";
+import { MapControlsComponent } from "./map-controls/map-controls.component";
 
 type VectorLayerMeta = { id?: string };
 type PMTilesMetadata = { vector_layers?: VectorLayerMeta[] };
@@ -31,18 +32,57 @@ let protocolAdded = false;
 
 @Component({
   selector: "app-root",
-  template: `<div id="map"></div>`,
+  standalone: true,
+  imports: [MapControlsComponent],
+  template: `
+    <app-map-controls 
+      [showBuildings]="showBuildings" 
+      [showPoi]="showPoi" 
+      [theme]="theme"
+      (onLayerToggle)="toggleLayerClick($event)"
+      (onThemeToggle)="changeTheme($event)">
+    </app-map-controls>
+    <div id="map"></div>
+  `,
   styles: [
     `
-:host { display:block;height:100% }
+:host { display:block;height:100%; font-family: 'Roboto', 'Inter', system-ui, sans-serif; }
 #map { position:absolute;top:0;bottom:0;width:100% }
-`,
+    `,
   ],
 })
 export class AppComponent implements AfterViewInit, OnDestroy {
   private map?: Map;
   private buildingLayerId = DEFAULT_BUILDING_LAYER_ID;
   private labelLayerId = DEFAULT_LABEL_LAYER_ID;
+
+  showBuildings = true;
+  showPoi = true;
+  theme: 'light' | 'dark' = 'light';
+
+  toggleLayerClick(layerId: string) {
+    if (!this.map) return;
+    
+    let isChecked = false;
+    if (layerId === 'buildings') {
+      this.showBuildings = !this.showBuildings;
+      isChecked = this.showBuildings;
+    }
+    if (layerId === 'poi-labels') {
+      this.showPoi = !this.showPoi;
+      isChecked = this.showPoi;
+    }
+
+    if (this.map.getLayer(layerId)) {
+      this.map.setLayoutProperty(layerId, 'visibility', isChecked ? 'visible' : 'none');
+    }
+  }
+
+  changeTheme(newTheme: 'light' | 'dark') {
+    if (!this.map || this.theme === newTheme) return;
+    this.theme = newTheme;
+    this.map.setStyle(this.getStyleConfig(), { diff: true });
+  }
 
   ngAfterViewInit(): void {
     this.initializeMap();
@@ -54,14 +94,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   private async initializeMap() {
     this.setupProtocol();
-
     await this.loadLayerIds();
-
     this.createMap();
-
-    this.map?.on("load", () => {
-      this.addLabelLayer();
-    });
   }
 
   private setupProtocol() {
@@ -97,8 +131,9 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     return typedMeta?.vector_layers?.[0]?.id ?? fallbackId;
   }
 
-  private createMap() {
-    const baseLayers = layers("protomaps", LIGHT, { lang: "en" });
+  private getStyleConfig(): StyleSpecification {
+    const baseFlavor = this.theme === 'light' ? LIGHT : DARK;
+    const baseLayers = layers("protomaps", baseFlavor, { lang: "en" });
 
     const buildingLayer: LayerSpecification = {
       id: "buildings",
@@ -106,49 +141,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       source: "buildings",
       "source-layer": this.buildingLayerId,
       minzoom: 12,
+      layout: {
+        visibility: this.showBuildings ? "visible" : "none",
+      },
       paint: {
-        "fill-color": "#d9d9d9",
-        "fill-outline-color": "#888",
+        "fill-color": this.theme === 'light' ? "#d9d9d9" : "#111",
+        "fill-outline-color": this.theme === 'light' ? "#888" : "#2b2b2b",
       },
     };
-
-    const finalLayers = baseLayers.map((l) =>
-      l.id === "buildings" ? buildingLayer : l
-    );
-
-    this.map = new maplibregl.Map({
-      container: "map",
-      center: [87.31857, 23.54025],
-      zoom: 12.8,
-      style: {
-        version: 8,
-        glyphs:
-          "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
-
-        sprite: "https://protomaps.github.io/basemaps-assets/sprites/v4/light",
-        sources: {
-          protomaps: {
-            type: "vector",
-            url: `pmtiles://${PMTILES_URL}`,
-          },
-          buildings: {
-            type: "vector",
-            url: `pmtiles://${BUILDING_URL}`,
-          },
-          labels: {
-            type: "vector",
-            url: `pmtiles://${LABELS_URL}`,
-          },
-        },
-        layers: finalLayers as LayerSpecification[],
-      },
-    });
-
-    this.map.addControl(new maplibregl.NavigationControl(), "top-right");
-  }
-
-  private addLabelLayer() {
-    if (!this.map) return;
 
     const labelLayer: LayerSpecification = {
       id: "poi-labels",
@@ -157,6 +157,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       "source-layer": this.labelLayerId,
       minzoom: 14,
       layout: {
+        visibility: this.showPoi ? "visible" : "none",
         "text-field": ["get", "name"],
         "text-font": ["Noto Sans Regular"],
         "text-size": [
@@ -171,14 +172,50 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         "text-color": [
           "case",
           ["has", "leisure"],
-          "#20834D",
-          "#5c5c5c"
+          baseFlavor.pois?.green || "#20834D",
+          baseFlavor.city_label || "#5c5c5c"
         ],
-        "text-halo-color": "#e2dfda",
+        "text-halo-color": baseFlavor.earth || "#e2dfda",
         "text-halo-width": 1,
       },
     };
 
-    this.map.addLayer(labelLayer);
+    const finalLayers = baseLayers.map((l) =>
+      l.id === "buildings" ? buildingLayer : l
+    );
+
+    finalLayers.push(labelLayer);
+
+    return {
+      version: 8,
+      glyphs: "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
+      sprite: `https://protomaps.github.io/basemaps-assets/sprites/v4/${this.theme}`,
+      sources: {
+        protomaps: {
+          type: "vector",
+          url: `pmtiles://${PMTILES_URL}`,
+        },
+        buildings: {
+          type: "vector",
+          url: `pmtiles://${BUILDING_URL}`,
+        },
+        labels: {
+          type: "vector",
+          url: `pmtiles://${LABELS_URL}`,
+        },
+      },
+      layers: finalLayers as LayerSpecification[],
+    };
+  }
+
+  private createMap() {
+    this.map = new maplibregl.Map({
+      container: "map",
+      center: [87.31857, 23.54025],
+      zoom: 12.8,
+      style: this.getStyleConfig(),
+    });
+
+    this.map.addControl(new maplibregl.NavigationControl(), "top-right");
   }
 }

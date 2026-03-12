@@ -178,16 +178,38 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           15, 10,
           18, 14,
         ],
+        "icon-image": [
+          "case",
+          ["has", "leisure"], "park",
+          ["==", ["get", "amenity"], "restaurant"], "restaurant",
+          ["==", ["get", "amenity"], "fast_food"], "fast_food",
+          ["==", ["get", "amenity"], "hospital"], "hospital",
+          ["==", ["get", "amenity"], "clinic"], "hospital",
+          ["==", ["get", "amenity"], "school"], "school",
+          ["==", ["get", "amenity"], "bank"], "bank",
+          ["has", "amenity"], "cafe",
+          ["has", "shop"], "shop",
+          ["has", "tourism"], "attraction",
+          ""
+        ],
+        "icon-size": 0.8,
+        "icon-anchor": "bottom",
+        "text-anchor": "top",
+        "text-offset": [0, 0.2],
+        "icon-allow-overlap": false,
       },
       paint: {
         "text-color": [
           "case",
-          ["has", "leisure"],
-          baseFlavor.pois?.green || "#20834D",
+          ["has", "leisure"], baseFlavor.pois?.green || "#20834D",
+          ["has", "shop"], baseFlavor.pois?.blue || "#1A8CBD",
+          ["has", "healthcare"], baseFlavor.pois?.red || "#F2567A",
+          ["has", "tourism"], baseFlavor.pois?.pink || "#EF56BA",
+          ["has", "amenity"], baseFlavor.pois?.tangerine || "#CB6704",
           baseFlavor.city_label || "#5c5c5c"
         ],
         "text-halo-color": baseFlavor.earth || "#e2dfda",
-        "text-halo-width": 1,
+        "text-halo-width": 1.2,
       },
     };
 

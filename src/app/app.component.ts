@@ -144,13 +144,20 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       type: "fill",
       source: "buildings",
       "source-layer": this.buildingLayerId,
-      minzoom: 12,
+      minzoom: 14,
       layout: {
         visibility: this.showBuildings ? "visible" : "none",
       },
       paint: {
         "fill-color": this.theme === 'light' ? "#d9d9d9" : "#111",
         "fill-outline-color": this.theme === 'light' ? "#888" : "#2b2b2b",
+        "fill-opacity": [
+          "interpolate",
+          ["exponential", 1.5],
+          ["zoom"],
+          14, 0,
+          15, 1
+        ]
       },
     };
 
@@ -185,7 +192,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     };
 
     const finalLayers = baseLayers.filter(
-      (l) => !["earth", "buildings", "pois"].includes(l.id)
+      (l) => !["earth", "buildings", "pois", "places"].includes(l.id)
     );
 
     finalLayers.push(buildingLayer);

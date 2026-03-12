@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, Output, ElementRef, HostListener } from
   template: `
     <div class="gm-layer-wrapper">
       <button class="gm-layer-button" [class.active]="isMenuOpen" title="Map Controls" (click)="isMenuOpen = !isMenuOpen">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>
       </button>
 
       <div class="gm-layer-menu" [class.open]="isMenuOpen">
@@ -46,20 +46,17 @@ import { Component, EventEmitter, Input, Output, ElementRef, HostListener } from
   `,
   styles: [`
 .gm-layer-wrapper {
-  position: absolute;
-  bottom: 24px;
-  left: 18px;
-  z-index: 10;
+  position: relative;
   font-family: 'Roboto', 'Inter', system-ui, sans-serif;
 }
 
 .gm-layer-button {
-  width: 44px;
-  height: 44px;
+  width: 29px;
+  height: 29px;
   background: white;
   border: none;
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -76,8 +73,8 @@ import { Component, EventEmitter, Input, Output, ElementRef, HostListener } from
 
 .gm-layer-menu {
   position: absolute;
-  bottom: 0;
-  left: 54px;
+  top: 0;
+  right: 54px;
   background: white;
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(0,0,0,0.2);
@@ -85,7 +82,7 @@ import { Component, EventEmitter, Input, Output, ElementRef, HostListener } from
   padding: 16px;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-10px);
+  transform: translateX(10px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
   pointer-events: none;
 }
@@ -164,14 +161,14 @@ import { Component, EventEmitter, Input, Output, ElementRef, HostListener } from
 export class MapControlsComponent {
   @Input() showBuildings = true;
   @Input() showPoi = true;
-  @Input() theme: 'light' | 'dark' = 'light';
+  @Input() theme: 'light' | 'dark' = 'dark';
 
   @Output() onLayerToggle = new EventEmitter<string>();
   @Output() onThemeToggle = new EventEmitter<'light' | 'dark'>();
 
   isMenuOpen = false;
 
-  constructor(private eRef: ElementRef) {}
+  constructor(private eRef: ElementRef) { }
 
   @HostListener('document:click', ['$event'])
   clickout(event: Event) {

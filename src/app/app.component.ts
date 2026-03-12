@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy } from "@angular/core";
+import { Component, AfterViewInit, OnDestroy, ViewChild, ElementRef } from "@angular/core";
 import maplibregl, {
   Map,
   LayerSpecification,
@@ -35,13 +35,15 @@ let protocolAdded = false;
   standalone: true,
   imports: [MapControlsComponent],
   template: `
-    <app-map-controls 
-      [showBuildings]="showBuildings" 
-      [showPoi]="showPoi" 
-      [theme]="theme"
-      (onLayerToggle)="toggleLayerClick($event)"
-      (onThemeToggle)="changeTheme($event)">
-    </app-map-controls>
+    <div #customControl>
+      <app-map-controls 
+        [showBuildings]="showBuildings" 
+        [showPoi]="showPoi" 
+        [theme]="theme"
+        (onLayerToggle)="toggleLayerClick($event)"
+        (onThemeToggle)="changeTheme($event)">
+      </app-map-controls>
+    </div>
     <div id="map"></div>
   `,
   styles: [
@@ -52,13 +54,15 @@ let protocolAdded = false;
   ],
 })
 export class AppComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('customControl', { static: true }) customControl!: ElementRef<HTMLDivElement>;
+
   private map?: Map;
   private buildingLayerId = DEFAULT_BUILDING_LAYER_ID;
   private labelLayerId = DEFAULT_LABEL_LAYER_ID;
 
   showBuildings = true;
   showPoi = true;
-  theme: 'light' | 'dark' = 'light';
+  theme: 'light' | 'dark' = 'dark';
 
   toggleLayerClick(layerId: string) {
     if (!this.map) return;
@@ -215,6 +219,15 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       zoom: 12.8,
       style: this.getStyleConfig(),
     });
+
+    this.map.addControl({
+      onAdd: () => {
+        const el = this.customControl.nativeElement;
+        el.classList.add('maplibregl-ctrl');
+        return el;
+      },
+      onRemove: () => {}
+    }, 'top-right');
 
     this.map.addControl(new maplibregl.NavigationControl(), "top-right");
   }

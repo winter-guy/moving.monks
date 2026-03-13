@@ -62,6 +62,40 @@ export class MapService {
   }
 
 
+  private getPoiStyleWrapper(theme: 'light' | 'dark', baseFlavor: any): any {
+    const pois = baseFlavor.pois || {
+      green: "#20834D",
+      blue: "#1A8CBD",
+      red: "#F2567A",
+      pink: "#EF56BA",
+      tangerine: "#CB6704",
+      slategray: "#6A5B8F",
+    };
+
+    const colorExpr = [
+      "case",
+      ["has", "leisure"], pois.green,
+      ["has", "shop"], pois.blue,
+      ["has", "shop"], pois.green,
+      ["has", "healthcare"], pois.red,
+      ["has", "tourism"], pois.pink,
+      ["has", "amenity"], pois.tangerine,
+      baseFlavor.city_label || "#5c5c5c"
+    ];
+
+    const haloColor = baseFlavor.earth || "#e2dfda";
+    const haloWidth = theme === 'light' ? 1.5 : 1.2;
+
+    return {
+      "text-color": colorExpr,
+      "text-halo-color": haloColor,
+      "text-halo-width": haloWidth,
+      "icon-color": colorExpr,
+      "icon-halo-color": haloColor,
+      "icon-halo-width": haloWidth,
+    };
+  }
+
   getStyleConfig(theme: 'light' | 'dark', showBuildings: boolean, showPoi: boolean): StyleSpecification {
     const baseFlavor = theme === 'light' ? LIGHT : DARK;
     const baseLayers = layers("protomaps", baseFlavor, { lang: "en" });
@@ -87,15 +121,7 @@ export class MapService {
         visibility: showPoi ? "visible" : "none",
       },
       paint: {
-        "text-color": [
-          "case",
-          ["has", "leisure"], theme === 'light' ? "#1A6B3B" : (baseFlavor.pois?.green || "#20834D"),
-          ["has", "shop"], theme === 'light' ? "#115F8C" : (baseFlavor.pois?.blue || "#1A8CBD"),
-          ["has", "healthcare"], theme === 'light' ? "#C22047" : (baseFlavor.pois?.red || "#F2567A"),
-          ["has", "tourism"], theme === 'light' ? "#C22792" : (baseFlavor.pois?.pink || "#EF56BA"),
-          ["has", "amenity"], theme === 'light' ? "#A65403" : (baseFlavor.pois?.tangerine || "#CB6704"),
-          theme === 'light' ? "#2c2c2c" : (baseFlavor.city_label || "#5c5c5c")
-        ],
+        ...this.getPoiStyleWrapper(theme, baseFlavor)
       },
     };
 

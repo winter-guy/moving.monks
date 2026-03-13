@@ -50,6 +50,7 @@
         ["==", ["get", "office"], "insurance"], "post_office",
         ["==", ["get", "building"], "commercial"], "building",
         ["==", ["get", "leisure"], "fitness_centre"], "fitness-centre",
+        ["==", ["get", "leisure"], "park"], "park",
         ""
       ],
       "icon-size": 0.8,

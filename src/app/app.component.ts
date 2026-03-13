@@ -103,6 +103,10 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         showInspectMapPopupOnHover: true,
         showMapPopupOnHover: false,
         showMapPopup: false,
+        popup: new maplibregl.Popup({
+          closeButton: false,
+          closeOnClick: false
+        }),
         toggleCallback: (showInspectMap) => {
           if (this.map) {
             this.map.getCanvas().style.cursor = showInspectMap ? "crosshair" : "";

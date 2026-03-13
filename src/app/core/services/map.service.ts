@@ -29,11 +29,11 @@ export class MapService {
     if (!this.protocolAdded) {
       const protocol = new Protocol();
       maplibregl.addProtocol("pmtiles", protocol.tile);
-      
+
       protocol.add(this.pmtiles);
       protocol.add(this.buildingTiles);
       protocol.add(this.labelTiles);
-      
+
       this.protocolAdded = true;
     }
   }
@@ -114,6 +114,7 @@ export class MapService {
           ["==", ["get", "amenity"], "college"], "school",
           ["==", ["get", "amenity"], "clinic"], "building",
           ["==", ["get", "amenity"], "bank"], "building",
+          ["==", ["get", "amenity"], "toilets"], "toilets",
           ["==", ["get", "shop"], "mall"], "supermarket",
           ["==", ["get", "shop"], "clothes"], "clothes",
           ["==", ["get", "shop"], "books"], "books",

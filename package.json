@@ -16,6 +16,7 @@
     "@angular/platform-browser": "^19.2.0",
     "@angular/platform-browser-dynamic": "^19.2.0",
     "@angular/router": "^19.2.0",
+    "@maplibre/maplibre-gl-inspect": "^1.8.2",
     "@protomaps/basemaps": "^5.7.2",
     "maplibre-gl": "5.20.0",
     "pmtiles": "^3.0.0",

@@ -3,6 +3,7 @@ import maplibregl, { Map } from "maplibre-gl";
 import { MapControlsComponent } from "./map-controls/map-controls.component";
 import { MapService } from "./core/services/map.service";
 import { INITIAL_STATE } from "./core/config/map.config";
+import MaplibreInspect from "@maplibre/maplibre-gl-inspect";
 
 @Component({
   selector: "app-root",
@@ -96,5 +97,19 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }, 'top-right');
 
     this.map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+    this.map.addControl(
+      new MaplibreInspect({
+        showInspectMapPopupOnHover: true,
+        showMapPopupOnHover: false,
+        showMapPopup: false,
+        toggleCallback: (showInspectMap) => {
+          if (this.map) {
+            this.map.getCanvas().style.cursor = showInspectMap ? "crosshair" : "";
+          }
+        }
+      }),
+      "top-right"
+    );
   }
 }

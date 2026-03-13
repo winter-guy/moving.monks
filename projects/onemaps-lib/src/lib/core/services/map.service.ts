@@ -68,7 +68,7 @@ export class MapService {
       blue: "#1A8CBD",
       red: "#F2567A",
       pink: "#EF56BA",
-      tangerine: "#CB6704",
+      tangerine: "#ff7566",
       slategray: "#6A5B8F",
     };
 

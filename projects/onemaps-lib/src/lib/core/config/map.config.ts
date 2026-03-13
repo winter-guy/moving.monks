@@ -12,7 +12,7 @@ export const LAYER_DEFAULTS = {
 export const INITIAL_STATE = {
   center: [87.31857, 23.54025] as [number, number],
   zoom: 12.8,
-  theme: 'dark' as 'light' | 'dark',
+  theme: 'light' as 'light' | 'dark',
   showBuildings: true,
   showPoi: true
 };

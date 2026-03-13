@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "moving.monkeys": {
+    "onemaps": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -40,7 +40,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/moving.monkeys",
+            "outputPath": "dist/onemaps",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -86,10 +86,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "moving.monkeys:build:production"
+              "buildTarget": "onemaps:build:production"
             },
             "development": {
-              "buildTarget": "moving.monkeys:build:development"
+              "buildTarget": "onemaps:build:development"
             }
           },
           "defaultConfiguration": "development"

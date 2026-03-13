@@ -93,9 +93,7 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
       // Add Maki icons automatically for POI usage natively
       if (this.map) {
         for (const [iconName, base64Svg] of Object.entries(makiIcons)) {
-            if (!this.map.hasImage(iconName)) {
-                await this.loadAndAddImage(iconName, base64Svg);
-            }
+          await this.loadAndAddImage(iconName, base64Svg);
         }
       }
     });
@@ -139,8 +137,11 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
         
         const img = new Image(15, 15);
         img.onload = () => {
-            if (this.map && !this.map.hasImage(name)) { // Double-check just in case
-                this.map.addImage(name, img);
+            if (this.map) {
+                if (this.map.hasImage(name)) {
+                    this.map.removeImage(name);
+                }
+                this.map.addImage(name, img, { sdf: true });
             }
             resolve();
         };

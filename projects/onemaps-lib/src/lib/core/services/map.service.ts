@@ -74,12 +74,11 @@ export class MapService {
 
     const colorExpr = [
       "case",
-      ["has", "leisure"], pois.green,
       ["has", "shop"], pois.blue,
-      ["has", "shop"], pois.green,
       ["has", "healthcare"], pois.red,
       ["has", "tourism"], pois.pink,
-      ["has", "amenity"], pois.tangerine,
+      ["==", ["get", "leisure"], "fitness_centre"], pois.red,
+      ["==", ["get", "amenity"], "fuel"], pois.tangerine,
       baseFlavor.city_label || "#5c5c5c"
     ];
 

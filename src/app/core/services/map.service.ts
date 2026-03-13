@@ -138,15 +138,15 @@ export class MapService {
       paint: {
         "text-color": [
           "case",
-          ["has", "leisure"], baseFlavor.pois?.green || "#20834D",
-          ["has", "shop"], baseFlavor.pois?.blue || "#1A8CBD",
-          ["has", "healthcare"], baseFlavor.pois?.red || "#F2567A",
-          ["has", "tourism"], baseFlavor.pois?.pink || "#EF56BA",
-          ["has", "amenity"], baseFlavor.pois?.tangerine || "#CB6704",
-          baseFlavor.city_label || "#5c5c5c"
+          ["has", "leisure"], theme === 'light' ? "#1A6B3B" : (baseFlavor.pois?.green || "#20834D"),
+          ["has", "shop"], theme === 'light' ? "#115F8C" : (baseFlavor.pois?.blue || "#1A8CBD"),
+          ["has", "healthcare"], theme === 'light' ? "#C22047" : (baseFlavor.pois?.red || "#F2567A"),
+          ["has", "tourism"], theme === 'light' ? "#C22792" : (baseFlavor.pois?.pink || "#EF56BA"),
+          ["has", "amenity"], theme === 'light' ? "#A65403" : (baseFlavor.pois?.tangerine || "#CB6704"),
+          theme === 'light' ? "#2c2c2c" : (baseFlavor.city_label || "#5c5c5c")
         ],
-        "text-halo-color": baseFlavor.earth || "#e2dfda",
-        "text-halo-width": 1.2,
+        // "text-halo-color": theme === 'light' ? "rgba(255, 255, 255, 0.95)" : (baseFlavor.earth || "#e2dfda"),
+        // "text-halo-width": theme === 'light' ? 1.5 : 1.2,
       },
     };
 

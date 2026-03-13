@@ -8,6 +8,21 @@ import { INITIAL_STATE } from "./core/config/map.config";
 import { LIGHT, DARK } from '@protomaps/basemaps';
 import { layouts, svgArray } from '@mapbox/maki';
 
+const ICON_COLOR_MAP: Record<string, string> = {
+  'clothing-store': 'blue', 'convenience': 'blue', 'grocery': 'blue', 'jewelry-store': 'blue',
+  'laundry': 'blue', 'supermarket': 'blue', 'bakery': 'blue', 'beauty': 'blue', 'bicycle': 'blue',
+  'bicycle-share': 'blue', 'books': 'blue', 'car-rental': 'blue', 'car-repair': 'blue',
+  'hardware': 'blue', 'hairdresser': 'blue', 'shoes': 'blue',
+  'dentist': 'red', 'doctor': 'red', 'hospital': 'red', 'pharmacy': 'red', 'veterinary': 'red',
+  'fitness-centre': 'red',
+  'art-gallery': 'pink', 'attraction': 'pink', 'campsite': 'pink', 'castle': 'pink', 'chalet': 'pink',
+  'guest-house': 'pink', 'hostel': 'pink', 'hotel': 'pink', 'information': 'pink', 'monument': 'pink',
+  'museum': 'pink', 'picnic-site': 'pink', 'viewpoint': 'pink',
+  'fuel': 'tangerine', 'cafe': 'tangerine', 'fast-food': 'tangerine', 'restaurant': 'tangerine',
+  'bar': 'tangerine', 'beer': 'tangerine', 'bbq': 'tangerine',
+  'bank': 'green', 'park': 'green', 'school': 'green', 'university': 'green', 'college': 'green',
+};
+
 @Component({
   selector: "lib-onemaps-lib",
   standalone: true,
@@ -157,19 +172,8 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
   }
 
   private getIconColor(iconName: string, pois: any, defaultColor: string): string {
-    const blueIcons = ['clothing-store', 'convenience', 'grocery', 'jewelry-store', 'laundry', 'supermarket', 'bakery', 'beauty', 'bicycle', 'bicycle-share', 'books', 'car-rental', 'car-repair', 'hardware', 'hairdresser', 'shoes'];
-    const redIcons = ['dentist', 'doctor', 'hospital', 'pharmacy', 'veterinary', 'fitness-centre'];
-    const pinkIcons = ['art-gallery', 'attraction', 'campsite', 'castle', 'chalet', 'guest-house', 'hostel', 'hotel', 'information', 'monument', 'museum', 'picnic-site', 'viewpoint'];
-    const tangerineIcons = ['fuel', 'cafe', 'fast-food', 'restaurant', 'bar', 'beer', 'bbq'];
-    const greenIcons = ['bank'];
-
-    if (blueIcons.includes(iconName)) return pois.blue;
-    if (redIcons.includes(iconName)) return pois.red;
-    if (pinkIcons.includes(iconName)) return pois.pink;
-    if (tangerineIcons.includes(iconName)) return pois.tangerine;
-     if (greenIcons.includes(iconName)) return pois.green;
-    if (iconName === 'park') return pois.green;
-    return defaultColor;
+    const colorCategory = ICON_COLOR_MAP[iconName];
+    return colorCategory && pois[colorCategory] ? pois[colorCategory] : defaultColor;
   }
 
   private loadAndAddImage(name: string, url: string): Promise<void> {

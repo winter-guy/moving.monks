@@ -35,7 +35,7 @@
         ["==", ["get", "amenity"], "fast_food"], "fast_food",
         ["==", ["get", "amenity"], "school"], "school",
         ["==", ["get", "amenity"], "university"], "university",
-        ["==", ["get", "amenity"], "hospital"], "building",
+        ["==", ["get", "amenity"], "hospital"], "hospital",
         ["==", ["get", "amenity"], "college"], "school",
         ["==", ["get", "amenity"], "clinic"], "building",
         ["==", ["get", "amenity"], "toilets"], "toilets",

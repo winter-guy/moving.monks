@@ -3,6 +3,7 @@ import maplibregl, { Map, LayerSpecification, StyleSpecification } from 'maplibr
 import { PMTiles, Protocol } from 'pmtiles';
 import { layers, LIGHT, DARK } from '@protomaps/basemaps';
 import { MAP_URLS, LAYER_DEFAULTS } from '../config/map.config';
+import mapLayersConfig from '../config/map-layers.json';
 
 type VectorLayerMeta = { id?: string };
 type PMTilesMetadata = { vector_layers?: VectorLayerMeta[] };
@@ -60,80 +61,30 @@ export class MapService {
     return typedMeta?.vector_layers?.[0]?.id ?? fallbackId;
   }
 
+
   getStyleConfig(theme: 'light' | 'dark', showBuildings: boolean, showPoi: boolean): StyleSpecification {
     const baseFlavor = theme === 'light' ? LIGHT : DARK;
     const baseLayers = layers("protomaps", baseFlavor, { lang: "en" });
 
     const buildingLayer: LayerSpecification = {
-      id: "buildings",
-      type: "fill",
-      source: "buildings",
+      ...(mapLayersConfig.buildings as any),
       "source-layer": this.buildingLayerId,
-      minzoom: 14,
       layout: {
         visibility: showBuildings ? "visible" : "none",
       },
       paint: {
+        ...(mapLayersConfig.buildings.paint as any),
         "fill-color": theme === 'light' ? "#d9d9d9" : "#111",
         "fill-outline-color": theme === 'light' ? "#888" : "#2b2b2b",
-        "fill-opacity": [
-          "interpolate",
-          ["exponential", 1.5],
-          ["zoom"],
-          14, 0,
-          15, 1
-        ]
       },
     };
 
     const labelLayer: LayerSpecification = {
-      id: "poi-labels",
-      type: "symbol",
-      source: "labels",
+      ...(mapLayersConfig.poiLabels as any),
       "source-layer": this.labelLayerId,
-      minzoom: 14,
       layout: {
+        ...(mapLayersConfig.poiLabels.layout as any),
         visibility: showPoi ? "visible" : "none",
-        "text-field": ["get", "name"],
-        "text-font": ["Noto Sans Regular"],
-        "text-size": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          15, 10,
-          18, 14,
-        ],
-        "icon-image": [
-          "case",
-          ["has", "leisure"], "park",
-          ["==", ["get", "amenity"], "restaurant"], "restaurant",
-          ["==", ["get", "amenity"], "fast_food"], "fast_food",
-          ["==", ["get", "amenity"], "school"], "school",
-          ["==", ["get", "amenity"], "university"], "university",
-          ["==", ["get", "amenity"], "hospital"], "building",
-          ["==", ["get", "amenity"], "college"], "school",
-          ["==", ["get", "amenity"], "clinic"], "building",
-          ["==", ["get", "amenity"], "bank"], "building",
-          ["==", ["get", "amenity"], "toilets"], "toilets",
-          ["==", ["get", "shop"], "mall"], "supermarket",
-          ["==", ["get", "shop"], "clothes"], "clothes",
-          ["==", ["get", "shop"], "books"], "books",
-          ["==", ["get", "shop"], "convenience"], "convenience",
-          ["==", ["get", "shop"], "electronics"], "electronics",
-          ["==", ["get", "shop"], "beauty"], "beauty",
-          ["==", ["get", "office"], "insurance"], "post_office",
-          ["==", ["get", "building"], "commercial"], "building",
-          ["==", ["get", "leisure"], "fitness_centre"], "aerodrome",
-          ["has", "amenity"], "cafe",
-          ["has", "shop"], "supermarket",
-          ["has", "tourism"], "attraction",
-          ""
-        ],
-        "icon-size": 0.8,
-        "icon-anchor": "bottom",
-        "text-anchor": "top",
-        "text-offset": [0, 0.2],
-        "icon-allow-overlap": false,
       },
       paint: {
         "text-color": [
@@ -145,8 +96,6 @@ export class MapService {
           ["has", "amenity"], theme === 'light' ? "#A65403" : (baseFlavor.pois?.tangerine || "#CB6704"),
           theme === 'light' ? "#2c2c2c" : (baseFlavor.city_label || "#5c5c5c")
         ],
-        // "text-halo-color": theme === 'light' ? "rgba(255, 255, 255, 0.95)" : (baseFlavor.earth || "#e2dfda"),
-        // "text-halo-width": theme === 'light' ? 1.5 : 1.2,
       },
     };
 

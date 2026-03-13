@@ -29,6 +29,7 @@
     "@angular-devkit/build-angular": "^19.2.13",
     "@angular/cli": "^19.2.13",
     "@angular/compiler-cli": "^19.2.0",
+    "@types/mapbox__maki": "^7.2.2",
     "ng-packagr": "^19.2.0",
     "typescript": "~5.7.2"
   }

@@ -5,7 +5,8 @@ import MaplibreInspect from "@maplibre/maplibre-gl-inspect";
 import { MapControlsComponent } from "./map-controls/map-controls.component";
 import { MapService } from "./core/services/map.service";
 import { INITIAL_STATE } from "./core/config/map.config";
-import { makiIcons } from "./maki-icons";
+import { LIGHT, DARK } from '@protomaps/basemaps';
+import { layouts, svgArray } from '@mapbox/maki';
 
 @Component({
   selector: "lib-onemaps-lib",
@@ -58,13 +59,14 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  changeTheme(newTheme: 'light' | 'dark') {
+  async changeTheme(newTheme: 'light' | 'dark') {
     if (!this.map || this.theme === newTheme) return;
     this.theme = newTheme;
     this.map.setStyle(
       this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi), 
       { diff: true }
     );
+    await this.loadIcons();
   }
 
   ngAfterViewInit(): void {
@@ -91,11 +93,7 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
 
     this.map.on('style.load', async () => {
       // Add Maki icons automatically for POI usage natively
-      if (this.map) {
-        for (const [iconName, base64Svg] of Object.entries(makiIcons)) {
-          await this.loadAndAddImage(iconName, base64Svg);
-        }
-      }
+      await this.loadIcons();
     });
 
     this.map.addControl({
@@ -128,6 +126,52 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
     );
   }
   
+  private async loadIcons() {
+    if (!this.map) return;
+    const baseFlavor = this.theme === 'light' ? LIGHT : DARK;
+    const pois = (baseFlavor as any).pois || {
+      green: "#20834D",
+      blue: "#1A8CBD",
+      red: "#F2567A",
+      pink: "#EF56BA",
+      tangerine: "#CB6704",
+      slategray: "#6A5B8F",
+    };
+    const defaultColor = (baseFlavor as any).city_label || "#5c5c5c";
+
+    for (let i = 0; i < layouts.length; i++) {
+      const iconName = layouts[i];
+      
+      // Skip the 'arrow' icon
+      if (iconName === 'arrow') {
+        continue;
+      }
+      
+      const rawSvg = (svgArray as string[])[i];
+      const color = this.getIconColor(iconName, pois, defaultColor);
+      let coloredSvg = rawSvg.replace('<svg ', `<svg fill="${color}" `);
+      
+      const plainSvgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(coloredSvg)}`;
+      await this.loadAndAddImage(iconName, plainSvgUrl);
+    }
+  }
+
+  private getIconColor(iconName: string, pois: any, defaultColor: string): string {
+    const blueIcons = ['clothing-store', 'convenience', 'grocery', 'jewelry-store', 'laundry', 'supermarket', 'bakery', 'beauty', 'bicycle', 'bicycle-share', 'books', 'car-rental', 'car-repair', 'hardware', 'hairdresser', 'shoes'];
+    const redIcons = ['dentist', 'doctor', 'hospital', 'pharmacy', 'veterinary', 'fitness-centre'];
+    const pinkIcons = ['art-gallery', 'attraction', 'campsite', 'castle', 'chalet', 'guest-house', 'hostel', 'hotel', 'information', 'monument', 'museum', 'picnic-site', 'viewpoint'];
+    const tangerineIcons = ['fuel', 'cafe', 'fast-food', 'restaurant', 'bar', 'beer', 'bbq'];
+    const greenIcons = ['bank'];
+
+    if (blueIcons.includes(iconName)) return pois.blue;
+    if (redIcons.includes(iconName)) return pois.red;
+    if (pinkIcons.includes(iconName)) return pois.pink;
+    if (tangerineIcons.includes(iconName)) return pois.tangerine;
+     if (greenIcons.includes(iconName)) return pois.green;
+    if (iconName === 'park') return pois.green;
+    return defaultColor;
+  }
+
   private loadAndAddImage(name: string, url: string): Promise<void> {
     return new Promise((resolve) => {
         if (!this.map) {
@@ -141,12 +185,12 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
                 if (this.map.hasImage(name)) {
                     this.map.removeImage(name);
                 }
-                this.map.addImage(name, img, { sdf: true });
+                this.map.addImage(name, img, { sdf: false });
             }
             resolve();
         };
         img.onerror = () => {
-            console.error('Failed to load Maki SVG image: ' + name);
+            console.error('Failed to load SVG image: ' + name);
             resolve();
         };
         img.src = url;

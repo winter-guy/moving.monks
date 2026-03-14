@@ -88,6 +88,9 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
   private async initializeMap() {
     this.mapService.setupProtocol();
     
+    // Pre-warm the workers before map instantiation to eliminate startup latency
+    maplibregl.prewarm();
+
     // First: Initialize the map with ONLY the basemap for faster first render.
     this.createMap();
 

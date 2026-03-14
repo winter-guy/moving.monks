@@ -18,6 +18,7 @@ export class IconService {
       pink: "#EF56BA",
       tangerine: "#CB6704",
       slategray: "#6A5B8F",
+      yellow: "#FFD700",
     };
     const defaultColor = (baseFlavor as any).city_label || "#5c5c5c";
 

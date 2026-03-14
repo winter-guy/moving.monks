@@ -4,6 +4,7 @@ import { PMTiles, Protocol } from 'pmtiles';
 import { layers, LIGHT, DARK } from '@protomaps/basemaps';
 import { MAP_URLS, LAYER_DEFAULTS } from '../config/map.config';
 import mapLayersConfig from '../config/map-layers.json';
+import { POI_MAPPINGS } from '../config/poi.config';
 
 type VectorLayerMeta = { id?: string };
 type PMTilesMetadata = { vector_layers?: VectorLayerMeta[] };
@@ -72,45 +73,32 @@ export class MapService {
       slategray: "#6A5B8F",
     };
 
-    const colorExpr = [
-      "case",
-      ["has", "shop"], pois.blue,
-      ["has", "tourism"], pois.blue,
-      ["==", ["get", "office"], "government"], pois.blue,
-      ["==", ["get", "office"], "insurance"], pois.blue,
-      ["==", ["get", "building"], "commercial"], pois.blue,
-      ["==", ["get", "building"], "apartments"], pois.blue,
-      ["==", ["get", "amenity"], "hospital"], pois.red,
-      ["==", ["get", "leisure"], "fitness_centre"], pois.red,
-      ["==", ["get", "amenity"], "fuel"], pois.tangerine,
-      ["==", ["get", "amenity"], "theatre"], pois.pink,
-      ["==", ["get", "amenity"], "cinema"], pois.pink,
-      ["==", ["get", "amenity"], "clinic"], pois.red,
-      ["==", ["get", "amenity"], "library"], pois.blue,
-      ["==", ["get", "amenity"], "university"], pois.blue,
-      ["==", ["get", "building"], "university"], pois.blue,
-      ["==", ["get", "leisure"], "sports_centre"], pois.red,
-      ["==", ["get", "name"], "Ferry Park"], pois.green,
-      ["==", ["get", "name"], "Oval Cricket Park"], pois.blue,
-      ["==", ["get", "amenity"], "school"], pois.blue,
-      ["==", ["get", "amenity"], "student_accomodation"], pois.blue,
-      ["==", ["get", "building"], "dormitory"], pois.blue,
-      ["==", ["get", "amenity"], "college"], pois.blue,
-      ["==", ["get", "amenity"], "food_court"], pois.tangerine,
-      ["==", ["get", "building"], "college"], pois.blue,
-      ["==", ["get", "leisure"], "park"], pois.green,
+    const colorExpr: any[] = ["case"];
+    const iconImageExpr: any[] = ["case"];
 
-      baseFlavor.city_label || "#5c5c5c"
-    ];
+    for (const mapping of POI_MAPPINGS) {
+      const colorValue = pois[mapping.colorCategory] || baseFlavor.city_label || "#5c5c5c";
+      colorExpr.push(mapping.match, colorValue);
+      if (mapping.icon) {
+        iconImageExpr.push(mapping.match, mapping.icon);
+      }
+    }
+    colorExpr.push(baseFlavor.city_label || "#5c5c5c");
+    iconImageExpr.push(""); // default empty string if no match found
 
     const haloColor = baseFlavor.earth || "#e2dfda";
     const haloWidth = theme === 'light' ? 1.5 : 1.2;
 
     return {
-      "text-color": colorExpr,
-      "icon-color": colorExpr,
-      "icon-halo-color": haloColor,
-      "icon-halo-width": haloWidth,
+      paint: {
+        "text-color": colorExpr,
+        "icon-color": colorExpr,
+        "icon-halo-color": haloColor,
+        "icon-halo-width": haloWidth,
+      },
+      layout: {
+        "icon-image": iconImageExpr
+      }
     };
   }
 
@@ -131,15 +119,18 @@ export class MapService {
       },
     };
 
+    const poiWrapper = this.getPoiStyleWrapper(theme, baseFlavor);
+
     const labelLayer: LayerSpecification = {
       ...(mapLayersConfig.poiLabels as any),
       "source-layer": this.labelLayerId,
       layout: {
         ...(mapLayersConfig.poiLabels.layout as any),
+        "icon-image": poiWrapper.layout["icon-image"],
         visibility: showPoi ? "visible" : "none",
       },
       paint: {
-        ...this.getPoiStyleWrapper(theme, baseFlavor)
+        ...poiWrapper.paint
       },
     };
 

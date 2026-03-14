@@ -3,32 +3,7 @@ import { Map } from 'maplibre-gl';
 import { layouts, svgArray } from '@mapbox/maki';
 import { LIGHT, DARK } from '@protomaps/basemaps';
 
-const ICON_COLOR_MAP: Record<string, string> = {
-  'clothing-store': 'blue', 'convenience': 'blue', 'grocery': 'blue', 'jewelry-store': 'blue',
-  'laundry': 'blue', 'supermarket': 'blue', 'bakery': 'blue', 'beauty': 'blue', 'bicycle': 'blue',
-  'bicycle-share': 'blue', 'books': 'blue', 'car-rental': 'blue', 'car-repair': 'blue',
-  'hardware': 'blue', 'hairdresser': 'blue', 'shoes': 'blue',
-  'dentist': 'red', 'doctor': 'red', 'hospital-jp': 'red', 'hospital': 'red', 'pharmacy': 'red', 'veterinary': 'red',
-  'fitness-centre': 'red',
-  'art-gallery': 'pink', 'attraction': 'pink', 'campsite': 'pink', 'castle': 'pink', 'chalet': 'pink',
-  'guest-house': 'pink', 'hostel': 'pink', 'hotel': 'pink', 'information': 'pink', 'monument': 'pink',
-  'museum': 'pink', 'picnic-site': 'pink', 'viewpoint': 'pink',
-  'fuel': 'tangerine', 'cafe': 'tangerine', 'fast-food': 'tangerine', 'restaurant': 'tangerine',
-  'bar': 'tangerine', 'beer': 'tangerine', 'bbq': 'tangerine',
-  'bank': 'green', 'park': 'green', 'school': 'blue', 'university': 'blue', 'college': 'blue',
-  'commercial': 'blue',
-  'government': 'blue',
-  'theatre': 'pink',
-  'building': 'blue',
-  'ferry': 'green',
-  'cinema': 'pink',
-  'post_office': 'blue',
-  'library': 'blue',
-  'soccer': 'red',
-  'cricket': 'blue',
-  'student_accomodation': 'blue',
-  'dormitory': 'blue',
-};
+import { POI_MAPPINGS } from '../config/poi.config';
 
 @Injectable({
   providedIn: 'root'
@@ -64,7 +39,8 @@ export class IconService {
   }
 
   private getIconColor(iconName: string, pois: any, defaultColor: string): string {
-    const colorCategory = ICON_COLOR_MAP[iconName];
+    const mapping = POI_MAPPINGS.find(m => m.icon === iconName);
+    const colorCategory = mapping?.colorCategory;
     return colorCategory && pois[colorCategory] ? pois[colorCategory] : defaultColor;
   }
 

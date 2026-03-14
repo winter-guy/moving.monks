@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, Input, Output, EventEmitter } from "@angular/core";
+import { Component, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, Input, Output, EventEmitter, NgZone } from "@angular/core";
 import maplibregl, { Map } from "maplibre-gl";
 import MaplibreInspect from "@maplibre/maplibre-gl-inspect";
 
@@ -38,6 +38,7 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
 
   private mapService = inject(MapService);
   private iconService = inject(IconService);
+  private ngZone = inject(NgZone);
   private map?: Map;
 
   showBuildings = INITIAL_STATE.showBuildings;
@@ -103,71 +104,81 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
   }
 
   private createMap() {
-    this.map = new maplibregl.Map({
-      container: "map",
-      center: INITIAL_STATE.center,
-      zoom: INITIAL_STATE.zoom,
-      hash: true,
-      doubleClickZoom: false,
-      // Pass false to explicitly omit extra heavy layers at startup
-      style: this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi, false),
-    });
-
-    this.map.on('style.load', async () => {
-      // Add Maki icons automatically for POI usage natively
-      await this.loadIcons();
-    });
-
-    this.map.on('click', (e) => {
-      const features = this.map!.queryRenderedFeatures(e.point);
-      this.mapClick.emit({
-        lngLat: e.lngLat,
-        features: features
+    this.ngZone.runOutsideAngular(() => {
+      this.map = new maplibregl.Map({
+        container: "map",
+        center: INITIAL_STATE.center,
+        zoom: INITIAL_STATE.zoom,
+        hash: true,
+        doubleClickZoom: false,
+        // Performance optimizations
+        fadeDuration: 50,
+        crossSourceCollisions: false,
+        localIdeographFontFamily: "'Noto Sans', 'Noto Sans CJK SC', sans-serif",
+        // Pass false to explicitly omit extra heavy layers at startup
+        style: this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi, false),
       });
-    });
 
-    this.map.on('dblclick', (e) => {
-      e.preventDefault();
-      const features = this.map!.queryRenderedFeatures(e.point);
-      this.mapDblClick.emit({
-        lngLat: e.lngLat,
-        features: features
+      this.map.on('style.load', async () => {
+        // Add Maki icons automatically for POI usage natively
+        await this.loadIcons();
       });
-    });
 
-    this.map.on('mousemove', (e) => {
-      const features = this.map!.queryRenderedFeatures(e.point, { layers: ['poi-labels'] });
-      this.map!.getCanvas().style.cursor = features.length ? 'pointer' : '';
-    });
+      this.map.on('click', (e) => {
+        const features = this.map!.queryRenderedFeatures(e.point);
+        this.ngZone.run(() => {
+          this.mapClick.emit({
+            lngLat: e.lngLat,
+            features: features
+          });
+        });
+      });
 
-    this.map.addControl({
-      onAdd: () => {
-        const el = this.customControl.nativeElement;
-        el.classList.add('maplibregl-ctrl');
-        return el;
-      },
-      onRemove: () => { }
-    }, 'top-right');
+      this.map.on('dblclick', (e) => {
+        e.preventDefault();
+        const features = this.map!.queryRenderedFeatures(e.point);
+        this.ngZone.run(() => {
+          this.mapDblClick.emit({
+            lngLat: e.lngLat,
+            features: features
+          });
+        });
+      });
 
-    this.map.addControl(new maplibregl.NavigationControl(), "top-right");
+      this.map.on('mousemove', (e) => {
+        const features = this.map!.queryRenderedFeatures(e.point, { layers: ['poi-labels'] });
+        this.map!.getCanvas().style.cursor = features.length ? 'pointer' : '';
+      });
 
-    this.map.addControl(
-      new MaplibreInspect({
-        showInspectMapPopupOnHover: true,
-        showMapPopupOnHover: false,
-        showMapPopup: false,
-        popup: new maplibregl.Popup({
-          closeButton: false,
-          closeOnClick: false
-        }),
-        toggleCallback: (showInspectMap) => {
-          if (this.map) {
-            this.map.getCanvas().style.cursor = showInspectMap ? "crosshair" : "";
+      this.map.addControl({
+        onAdd: () => {
+          const el = this.customControl.nativeElement;
+          el.classList.add('maplibregl-ctrl');
+          return el;
+        },
+        onRemove: () => { }
+      }, 'top-right');
+
+      this.map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+      this.map.addControl(
+        new MaplibreInspect({
+          showInspectMapPopupOnHover: true,
+          showMapPopupOnHover: false,
+          showMapPopup: false,
+          popup: new maplibregl.Popup({
+            closeButton: false,
+            closeOnClick: false
+          }),
+          toggleCallback: (showInspectMap) => {
+            if (this.map) {
+              this.map.getCanvas().style.cursor = showInspectMap ? "crosshair" : "";
+            }
           }
-        }
-      }),
-      "top-right"
-    );
+        }),
+        "top-right"
+      );
+    });
   }
   
   private async loadIcons() {

@@ -36,7 +36,6 @@ export const POI_MAPPINGS: PoiMapping[] = [
   { match: ["==", ["get", "amenity"], "university"], icon: "university", colorCategory: "blue" },
   { match: ["==", ["get", "amenity"], "college"], icon: "college", colorCategory: "blue" },
   { match: ["==", ["get", "amenity"], "hospital"], icon: "hospital", colorCategory: "red" },
-  { match: ["==", ["get", "amenity"], "clinic"], icon: "hospital-jp", colorCategory: "red" },
   { match: ["==", ["get", "amenity"], "fuel"], icon: "fuel", colorCategory: "tangerine" },
   { match: ["==", ["get", "amenity"], "bank"], icon: "bank", colorCategory: "green" },
   { match: ["==", ["get", "amenity"], "theatre"], icon: "theatre", colorCategory: "pink" },
@@ -46,6 +45,7 @@ export const POI_MAPPINGS: PoiMapping[] = [
   { match: ["==", ["get", "amenity"], "toilets"], icon: "toilets", colorCategory: "yellow" },
   { match: ["==", ["get", "amenity"], "bus_station"], icon: "bus", colorCategory: "blue" },
   { match: ["==", ["get", "amenity"], "atm"], icon: "bank", colorCategory: "green" },
+  { match: ["==", ["get", "amenity"], "clinic"], icon: "doctor", colorCategory: "red" },
 
   // Buildings
   { match: ["==", ["get", "building"], "apartments"], icon: "building", colorCategory: "blue" },
@@ -58,4 +58,5 @@ export const POI_MAPPINGS: PoiMapping[] = [
   { match: ["==", ["get", "leisure"], "sports_centre"], icon: "soccer", colorCategory: "red" },
   { match: ["==", ["get", "leisure"], "fitness_centre"], icon: "fitness-centre", colorCategory: "red" },
   { match: ["==", ["get", "leisure"], "park"], icon: "park", colorCategory: "green" },
+  
 ];

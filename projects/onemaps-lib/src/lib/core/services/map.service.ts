@@ -136,7 +136,19 @@ export class MapService {
 
     const finalLayers = baseLayers.filter(
       (l) => !["earth", "buildings", "pois", "places"].includes(l.id)
-    );
+    ).map(layer => {
+      if (layer.id.startsWith('roads_bridges_')) {
+        const isCasing = layer.id.includes('_casing');
+        return {
+          ...layer,
+          paint: {
+            ...(layer.paint as any),
+            'line-color': isCasing ? '#cc8400' : '#ffa500'
+          }
+        };
+      }
+      return layer;
+    });
 
     finalLayers.push(buildingLayer);
     finalLayers.push(labelLayer);

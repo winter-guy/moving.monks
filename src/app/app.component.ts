@@ -2,13 +2,17 @@ import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OnemapsLibComponent } from '../../projects/onemaps-lib/src/public-api';
 import maplibregl from 'maplibre-gl';
+import { PhotonSearchComponent } from './photon-search.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, OnemapsLibComponent],
+  imports: [CommonModule, OnemapsLibComponent, PhotonSearchComponent],
   template: `
     <div class="app-container">
+      <div style="position:absolute; top: 12px; left: 12px; z-index: 2;">
+        <app-photon-search (locationSelected)="onSearchResult($event)"></app-photon-search>
+      </div>
       <div class="map-container" [class.sidebar-open]="selectedFeature && isMajorFeature()">
         <lib-onemaps-lib #onemaps (mapClick)="onMapClick($event)" (mapDblClick)="onMapDblClick($event)"></lib-onemaps-lib>
       </div>
@@ -311,6 +315,22 @@ export class AppComponent {
   selectedFeature: any = null;
   selectedLngLat: any = null;
   private currentMarker: maplibregl.Marker | null = null;
+  
+  onSearchResult(feature: any) {
+    const map = this.onemaps?.getMap();
+    if (!map) return;
+    const [lng, lat] = feature.geometry.coordinates;
+    const extent = feature.properties.extent; // [minLon, minLat, maxLon, maxLat]
+    
+    if (extent) {
+      map.fitBounds([
+        [extent[0], extent[1]], // southwestern corner
+        [extent[2], extent[3]]  // northeastern corner
+      ], { padding: 40, maxZoom: 16 });
+    } else {
+      map.flyTo({ center: [lng, lat], zoom: 16 });
+    }
+  }
   
   onMapClick(event: any) {
     const { lngLat, features } = event;

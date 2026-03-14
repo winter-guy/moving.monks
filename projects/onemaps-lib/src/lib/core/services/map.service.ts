@@ -102,37 +102,9 @@ export class MapService {
     };
   }
 
-  getStyleConfig(theme: 'light' | 'dark', showBuildings: boolean, showPoi: boolean): StyleSpecification {
+  getStyleConfig(theme: 'light' | 'dark', showBuildings: boolean, showPoi: boolean, includeExtraLayers: boolean = true): StyleSpecification {
     const baseFlavor = theme === 'light' ? LIGHT : DARK;
     const baseLayers = layers("protomaps", baseFlavor, { lang: "en" });
-
-    const buildingLayer: LayerSpecification = {
-      ...(mapLayersConfig.buildings as any),
-      "source-layer": this.buildingLayerId,
-      layout: {
-        visibility: showBuildings ? "visible" : "none",
-      },
-      paint: {
-        ...(mapLayersConfig.buildings.paint as any),
-        "fill-color": theme === 'light' ? "#d9d9d9" : "#111",
-        "fill-outline-color": theme === 'light' ? "#888" : "#2b2b2b",
-      },
-    };
-
-    const poiWrapper = this.getPoiStyleWrapper(theme, baseFlavor);
-
-    const labelLayer: LayerSpecification = {
-      ...(mapLayersConfig.poiLabels as any),
-      "source-layer": this.labelLayerId,
-      layout: {
-        ...(mapLayersConfig.poiLabels.layout as any),
-        "icon-image": poiWrapper.layout["icon-image"],
-        visibility: showPoi ? "visible" : "none",
-      },
-      paint: {
-        ...poiWrapper.paint
-      },
-    };
 
     const finalLayers = baseLayers.filter(
       (l) => !["earth", "buildings", "pois", "places"].includes(l.id)
@@ -150,27 +122,60 @@ export class MapService {
       return layer;
     });
 
-    finalLayers.push(buildingLayer);
-    finalLayers.push(labelLayer);
+    const sources: any = {
+      protomaps: {
+        type: "vector",
+        url: `pmtiles://${MAP_URLS.pmtiles}`,
+      }
+    };
+
+    if (includeExtraLayers) {
+      const buildingLayer: LayerSpecification = {
+        ...(mapLayersConfig.buildings as any),
+        "source-layer": this.buildingLayerId,
+        layout: {
+          visibility: showBuildings ? "visible" : "none",
+        },
+        paint: {
+          ...(mapLayersConfig.buildings.paint as any),
+          "fill-color": theme === 'light' ? "#d9d9d9" : "#111",
+          "fill-outline-color": theme === 'light' ? "#888" : "#2b2b2b",
+        },
+      };
+
+      const poiWrapper = this.getPoiStyleWrapper(theme, baseFlavor);
+
+      const labelLayer: LayerSpecification = {
+        ...(mapLayersConfig.poiLabels as any),
+        "source-layer": this.labelLayerId,
+        layout: {
+          ...(mapLayersConfig.poiLabels.layout as any),
+          "icon-image": poiWrapper.layout["icon-image"],
+          visibility: showPoi ? "visible" : "none",
+        },
+        paint: {
+          ...poiWrapper.paint
+        },
+      };
+
+      finalLayers.push(buildingLayer);
+      finalLayers.push(labelLayer);
+
+      sources.buildings = {
+        type: "vector",
+        url: `pmtiles://${MAP_URLS.buildings}`,
+      };
+      sources.labels = {
+        type: "vector",
+        url: `pmtiles://${MAP_URLS.labels}`,
+      };
+    }
 
     return {
       version: 8,
       glyphs: "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
       sprite: `https://protomaps.github.io/basemaps-assets/sprites/v4/${theme}`,
-      sources: {
-        protomaps: {
-          type: "vector",
-          url: `pmtiles://${MAP_URLS.pmtiles}`,
-        },
-        buildings: {
-          type: "vector",
-          url: `pmtiles://${MAP_URLS.buildings}`,
-        },
-        labels: {
-          type: "vector",
-          url: `pmtiles://${MAP_URLS.labels}`,
-        },
-      },
+      sources,
       layers: finalLayers as LayerSpecification[],
     };
   }

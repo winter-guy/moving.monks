@@ -70,7 +70,7 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
     if (!this.map || this.theme === newTheme) return;
     this.theme = newTheme;
     this.map.setStyle(
-      this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi), 
+      this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi, true), 
       { diff: true }
     );
     await this.loadIcons();
@@ -86,8 +86,20 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
 
   private async initializeMap() {
     this.mapService.setupProtocol();
-    await this.mapService.loadLayerIds();
+    
+    // First: Initialize the map with ONLY the basemap for faster first render.
     this.createMap();
+
+    // Second: Fetch PMTiles metadata for buildings & POIs in the background without blocking render.
+    this.mapService.loadLayerIds().then(() => {
+      if (this.map) {
+        // Once metadata is loaded, gracefully update the style to include the extra layers.
+        this.map.setStyle(
+          this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi, true),
+          { diff: true }
+        );
+      }
+    });
   }
 
   private createMap() {
@@ -97,7 +109,8 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
       zoom: INITIAL_STATE.zoom,
       hash: true,
       doubleClickZoom: false,
-      style: this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi),
+      // Pass false to explicitly omit extra heavy layers at startup
+      style: this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi, false),
     });
 
     this.map.on('style.load', async () => {

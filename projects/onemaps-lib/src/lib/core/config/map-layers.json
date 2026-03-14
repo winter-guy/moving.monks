@@ -18,7 +18,7 @@
     "id": "poi-labels",
     "type": "symbol",
     "source": "labels",
-    "minzoom": 12.5,
+    "minzoom": 11.5,
     "layout": {
       "text-field": ["get", "name"],
       "text-font": ["Noto Sans Regular"],

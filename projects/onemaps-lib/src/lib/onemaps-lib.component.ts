@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, Input } from "@angular/core";
+import { Component, AfterViewInit, OnDestroy, ViewChild, ElementRef, inject, Input, Output, EventEmitter } from "@angular/core";
 import maplibregl, { Map } from "maplibre-gl";
 import MaplibreInspect from "@maplibre/maplibre-gl-inspect";
 
@@ -33,6 +33,9 @@ import { IconService } from "./core/services/icon.service";
 export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
   @ViewChild('customControl', { static: true }) customControl!: ElementRef<HTMLDivElement>;
 
+  @Output() mapClick = new EventEmitter<any>();
+  @Output() mapDblClick = new EventEmitter<any>();
+
   private mapService = inject(MapService);
   private iconService = inject(IconService);
   private map?: Map;
@@ -40,6 +43,10 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
   showBuildings = INITIAL_STATE.showBuildings;
   showPoi = INITIAL_STATE.showPoi;
   theme: 'light' | 'dark' = INITIAL_STATE.theme;
+
+  public getMap(): Map | undefined {
+    return this.map;
+  }
 
   toggleLayerClick(layerId: string) {
     if (!this.map) return;
@@ -88,12 +95,36 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
       container: "map",
       center: INITIAL_STATE.center,
       zoom: INITIAL_STATE.zoom,
+      hash: true,
+      doubleClickZoom: false,
       style: this.mapService.getStyleConfig(this.theme, this.showBuildings, this.showPoi),
     });
 
     this.map.on('style.load', async () => {
       // Add Maki icons automatically for POI usage natively
       await this.loadIcons();
+    });
+
+    this.map.on('click', (e) => {
+      const features = this.map!.queryRenderedFeatures(e.point);
+      this.mapClick.emit({
+        lngLat: e.lngLat,
+        features: features
+      });
+    });
+
+    this.map.on('dblclick', (e) => {
+      e.preventDefault();
+      const features = this.map!.queryRenderedFeatures(e.point);
+      this.mapDblClick.emit({
+        lngLat: e.lngLat,
+        features: features
+      });
+    });
+
+    this.map.on('mousemove', (e) => {
+      const features = this.map!.queryRenderedFeatures(e.point, { layers: ['poi-labels'] });
+      this.map!.getCanvas().style.cursor = features.length ? 'pointer' : '';
     });
 
     this.map.addControl({

@@ -75,11 +75,31 @@ export class MapService {
     const colorExpr = [
       "case",
       ["has", "shop"], pois.blue,
-      // ["has", "healthcare"], pois.red,
-      ["has", "tourism"], pois.pink,
+      ["has", "tourism"], pois.blue,
+      ["==", ["get", "office"], "government"], pois.blue,
+      ["==", ["get", "office"], "insurance"], pois.blue,
+      ["==", ["get", "building"], "commercial"], pois.blue,
+      ["==", ["get", "building"], "apartments"], pois.blue,
       ["==", ["get", "amenity"], "hospital"], pois.red,
       ["==", ["get", "leisure"], "fitness_centre"], pois.red,
       ["==", ["get", "amenity"], "fuel"], pois.tangerine,
+      ["==", ["get", "amenity"], "theatre"], pois.pink,
+      ["==", ["get", "amenity"], "cinema"], pois.pink,
+      ["==", ["get", "amenity"], "clinic"], pois.red,
+      ["==", ["get", "amenity"], "library"], pois.blue,
+      ["==", ["get", "amenity"], "university"], pois.blue,
+      ["==", ["get", "building"], "university"], pois.blue,
+      ["==", ["get", "leisure"], "sports_centre"], pois.red,
+      ["==", ["get", "name"], "Ferry Park"], pois.green,
+      ["==", ["get", "name"], "Oval Cricket Park"], pois.blue,
+      ["==", ["get", "amenity"], "school"], pois.blue,
+      ["==", ["get", "amenity"], "student_accomodation"], pois.blue,
+      ["==", ["get", "building"], "dormitory"], pois.blue,
+      ["==", ["get", "amenity"], "college"], pois.blue,
+      ["==", ["get", "amenity"], "food_court"], pois.tangerine,
+      ["==", ["get", "building"], "college"], pois.blue,
+      ["==", ["get", "leisure"], "park"], pois.green,
+
       baseFlavor.city_label || "#5c5c5c"
     ];
 

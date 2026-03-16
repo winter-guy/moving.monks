@@ -1,7 +1,7 @@
 export const MAP_URLS = {
-  pmtiles: "https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/_durgapur.pmtiles",
-  buildings: "https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/ms_google_osm_durgapur_buildings.pmtiles",
-  labels: "https://pub-5b18755a9f3f4aed95e33810f414e0e5.r2.dev/osm/osm_durgapur.pmtiles"
+  pmtiles: "https://pub-d1711e9183214f3082e53361214fddb3.r2.dev/basemap/city/durgapur.pmtiles",
+  buildings: "https://pub-d1711e9183214f3082e53361214fddb3.r2.dev/buildings/city/durgapur.pmtiles",
+  labels: "https://pub-d1711e9183214f3082e53361214fddb3.r2.dev/poi/city/durgapur.pmtiles"
 };
 
 export const LAYER_DEFAULTS = {

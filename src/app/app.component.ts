@@ -14,7 +14,7 @@ import { PhotonSearchComponent } from './photon-search.component';
         <app-photon-search (locationSelected)="onSearchResult($event)"></app-photon-search>
       </div>
       <div class="map-container" [class.sidebar-open]="selectedFeature && isMajorFeature()">
-        <lib-onemaps-lib #onemaps (mapClick)="onMapClick($event)" (mapDblClick)="onMapDblClick($event)"></lib-onemaps-lib>
+        <lib-onemaps-lib #onemaps (mapClick)="onMapClick($event)"></lib-onemaps-lib>
       </div>
       
       <div class="sidebar right-sidebar" *ngIf="selectedFeature && isMajorFeature()">

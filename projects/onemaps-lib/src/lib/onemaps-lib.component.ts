@@ -34,7 +34,6 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
   @ViewChild('customControl', { static: true }) customControl!: ElementRef<HTMLDivElement>;
 
   @Output() mapClick = new EventEmitter<any>();
-  @Output() mapDblClick = new EventEmitter<any>();
 
   private mapService = inject(MapService);
   private iconService = inject(IconService);
@@ -113,7 +112,7 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
         center: INITIAL_STATE.center,
         zoom: INITIAL_STATE.zoom,
         hash: true,
-        doubleClickZoom: false,
+        doubleClickZoom: true,
         // Performance optimizations
         fadeDuration: 50,
         crossSourceCollisions: false,
@@ -131,17 +130,6 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
         const features = this.map!.queryRenderedFeatures(e.point);
         this.ngZone.run(() => {
           this.mapClick.emit({
-            lngLat: e.lngLat,
-            features: features
-          });
-        });
-      });
-
-      this.map.on('dblclick', (e) => {
-        e.preventDefault();
-        const features = this.map!.queryRenderedFeatures(e.point);
-        this.ngZone.run(() => {
-          this.mapDblClick.emit({
             lngLat: e.lngLat,
             features: features
           });

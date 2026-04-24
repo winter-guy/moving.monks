@@ -17,6 +17,8 @@ import { IconService } from "./core/services/icon.service";
     `
 :host { display:block;height:100%; font-family: 'Roboto', 'Inter', system-ui, sans-serif; position: relative;}
 #map { position:absolute;top:0;bottom:0;width:100%; cursor: crosshair; }
+.maplibregl-popup-content { background: none !important; box-shadow: none !important; padding: 0 !important; }
+.maplibregl-popup-tip { display: none !important; }
     `,
   ],
 })
@@ -101,6 +103,41 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
       { diff: true }
     );
     await this.loadIcons();
+  }
+
+  public highlightFeature(feature: any) {
+    if (!this.map || !feature) return;
+    
+    if (this.map.getLayer('feature-highlight')) {
+      this.map.removeLayer('feature-highlight');
+      this.map.removeSource('feature-highlight');
+    }
+
+    this.map.addSource('feature-highlight', {
+      type: 'geojson',
+      data: feature
+    });
+
+    this.map.addLayer({
+      id: 'feature-highlight',
+      type: 'line',
+      source: 'feature-highlight',
+      paint: {
+        'line-color': '#FF5A00',
+        'line-width': 4,
+        'line-blur': 2
+      }
+    });
+  }
+
+  public exportGeoJSON(feature: any) {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(feature));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", (feature.properties?.id || 'feature') + ".geojson");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
   }
 
   ngAfterViewInit(): void {
@@ -198,20 +235,160 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
           
           headerHtml += '</div>';
           styleHtml += '</style>';
+          const pumpImagePath = 'file:///Users/winter/.gemini/antigravity/brain/ff0d32e9-aba3-45c8-94cf-9ce6f889647f/oil_pump_isometric_lineart_1777016010473.png';
+
 
           return `
-            ${styleHtml}
-            <div class="inspect-popup-widget custom-tabs-widget">
-              <div class="widget-header">
-                <span class="widget-id">32763625352</span>
-                <div class="widget-actions">
-                  <button><span class="material-symbols-outlined">open_in_new</span></button>
-                  <button class="close-popup-btn" onclick="document.querySelector('.maplibregl-popup').remove()"><span class="material-symbols-outlined">close</span></button>
+            <style>
+              .inspect-popup-wrapper {
+                position: relative;
+                width: 320px;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 8px;
+                font-family: 'Inter', sans-serif;
+              }
+              .main-card {
+                background: rgba(255, 255, 255, 0.88);
+                backdrop-filter: blur(40px) saturate(200%);
+                border-radius: 4px;
+                width: 100%;
+                padding: 20px;
+                box-sizing: border-box;
+                box-shadow: 0 40px 80px rgba(0,0,0,0.15);
+                border: 1px solid rgba(255,255,255,0.5);
+                position: relative;
+                overflow: hidden;
+              }
+              .card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+              }
+              .well-id-top {
+                color: #A0A0A0;
+                font-size: 13px;
+                font-weight: 500;
+                letter-spacing: -0.01em;
+              }
+              .header-actions {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+                align-items: center;
+                margin-top: -4px;
+                margin-right: -4px;
+              }
+              .header-actions .icon-btn {
+                background: none;
+                border: none;
+                color: #888;
+                cursor: pointer;
+                padding: 0;
+                transition: color 0.2s;
+              }
+              .header-actions .icon-btn:hover { color: #111; }
+              .illustration-container {
+                height: 160px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+                margin: 10px -20px 20px -20px;
+              }
+              .corner-glow {
+                position: absolute;
+                top: -80px;
+                right: -80px;
+                width: 200px;
+                height: 200px;
+                background: radial-gradient(circle, rgba(255,90,0,0.3) 0%, rgba(255,90,0,0) 70%);
+                filter: blur(30px);
+                z-index: 1;
+              }
+              .pump-svg-main {
+                width: 120px;
+                height: auto;
+                z-index: 2;
+                opacity: 0.8;
+              }
+              .card-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+              }
+              .footer-left h1 {
+                margin: 0;
+                font-size: 34px;
+                line-height: 1;
+                font-weight: 600;
+                color: #1a1a1a;
+                letter-spacing: -0.02em;
+              }
+              .footer-left h1 span { font-weight: 400; color: #333; }
+              .status-tag-box {
+                background: #F2F2F2;
+                padding: 6px 10px;
+                border-radius: 4px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                margin-top: 12px;
+                font-size: 13px;
+                color: #555;
+              }
+              .status-sq {
+                width: 6px;
+                height: 6px;
+                background: #4CC366;
+                border-radius: 1px;
+              }
+              .footer-right {
+                text-align: right;
+                color: #888;
+                font-size: 13px;
+                line-height: 1.4;
+                font-weight: 400;
+              }
+              .action-bar-island {
+                background: #242424;
+                border-radius: 4px;
+                display: flex;
+                padding: 8px 16px;
+                gap: 24px;
+                box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+                width: fit-content;
+              }
+              .action-bar-island button {
+                background: none;
+                border: none;
+                color: #FFF;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                opacity: 0.8;
+              }
+              .action-bar-island button span { font-size: 20px; }
+              .action-bar-island button:hover { opacity: 1; }
+              ${styleHtml}
+            </style>
+            <div class="inspect-popup-wrapper">
+              <div class="main-card">
+                <div class="corner-glow"></div>
+                <div class="card-header">
+                  <span class="well-id-top">32763625352</span>
+                  <div class="header-actions">
+                    <button class="icon-btn"><span class="material-symbols-outlined" style="font-size: 22px;">open_in_new</span></button>
+                    <button class="icon-btn" onclick="document.querySelector('.maplibregl-popup').remove()">
+                      <span class="material-symbols-outlined" style="font-size: 22px;">close</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-              
-              <div class="illustration-placeholder">
-                 <svg width="120" height="120" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                
+                <div class="illustration-container">
+                  <svg class="pump-svg-main" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M50 150 L150 150 L150 160 L50 160 Z" stroke="#333" stroke-width="1.5" fill="none"/>
                     <path d="M60 150 L60 90 L80 90 L80 150" stroke="#333" stroke-width="1.5" fill="none"/>
                     <path d="M140 150 L140 110 L120 110 L120 150" stroke="#333" stroke-width="1.5" fill="none"/>
@@ -221,33 +398,34 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
                     <path d="M70 60 C80 40 100 50 130 100" stroke="#333" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/>
                     <path d="M100 150 L100 180" stroke="#333" stroke-width="1.5" fill="none"/>
                     <path d="M90 180 L110 180" stroke="#333" stroke-width="1.5" fill="none"/>
-                 </svg>
-                 <div class="glow-effect"></div>
+                  </svg>
+                </div>
+                
+                <div class="card-footer">
+                  <div class="footer-left">
+                    <h1>La Salle<br><span>23-001</span></h1>
+                    <div class="status-tag-box">
+                      Held by Production <div class="status-sq"></div>
+                    </div>
+                  </div>
+                  <div class="footer-right">
+                    28.3456<br>-99.4567
+                  </div>
+                </div>
+                
+                <div class="tabs-data-container" style="margin-top: 20px; border-top: 1px solid rgba(0,0,0,0.06);">
+                   ${tabsHtml}
+                   <div class="tabs-header" style="padding: 0; border: none; margin-bottom: 0;">${headerHtml}</div>
+                   <div class="inspect-tabs-content-area">${contentHtml}</div>
+                </div>
               </div>
               
-              <div class="widget-footer">
-                <div class="widget-info">
-                  <h3>La Salle<br>23-001</h3>
-                  <span class="tag tag-held">Held by Production <span class="dot green"></span></span>
-                </div>
-                <div class="coords">
-                  <span class="coord-val">28.3456</span><br>
-                  <span class="coord-val">-99.4567</span>
-                </div>
-              </div>
-              
-              <div class="inspect-tabs-container" style="margin-top: 24px;">
-                ${tabsHtml}
-                ${headerHtml}
-                <div class="inspect-tabs-content-area">
-                  ${contentHtml}
-                </div>
-              </div>
-              
-              <div class="widget-bottom-actions">
-                <button class="active"><span class="material-symbols-outlined">shopping_bag</span></button>
+              <div class="action-bar-island">
+                <button><span class="material-symbols-outlined">shopping_bag</span></button>
                 <button><span class="material-symbols-outlined">chat_bubble</span></button>
-                <button><span class="material-symbols-outlined">qr_code_scanner</span></button>
+                <button onclick="window.dispatchEvent(new CustomEvent('export-geojson', {detail: ${JSON.stringify(features[0])}}))">
+                  <span class="material-symbols-outlined">qr_code_scanner</span>
+                </button>
               </div>
             </div>
           `;

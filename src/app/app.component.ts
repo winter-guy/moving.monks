@@ -137,7 +137,7 @@ import maplibregl from 'maplibre-gl';
       <!-- Map Area -->
       <div class="map-area">
         <div class="map-container">
-          <lib-onemaps-lib #onemaps></lib-onemaps-lib>
+          <lib-onemaps-lib #onemaps (mapClick)="onMapClick($event)"></lib-onemaps-lib>
         </div>
         
         <!-- Top Map Controls removed -->
@@ -928,4 +928,19 @@ import maplibregl from 'maplibre-gl';
 })
 export class AppComponent {
   @ViewChild('onemaps') onemaps!: OnemapsLibComponent;
+  selectedFeature: any = null;
+
+  onMapClick(event: any) {
+    if (event.features && event.features.length > 0) {
+      this.selectedFeature = event.features[0];
+      this.onemaps.highlightFeature(this.selectedFeature);
+    }
+  }
+
+  constructor() {
+    // Listen for the custom export event from the popup
+    window.addEventListener('export-geojson', (e: any) => {
+      if (this.onemaps) this.onemaps.exportGeoJSON(e.detail);
+    });
+  }
 }

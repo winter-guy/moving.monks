@@ -250,10 +250,11 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
                 font-family: 'Inter', sans-serif;
               }
               .main-card {
-                background: rgba(255, 255, 255, 0.88);
-                backdrop-filter: blur(40px) saturate(200%);
-                border-radius: 4px;
-                width: 100%;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(50px) saturate(180%);
+                border-radius: 0;
+                width: 320px;
+                min-height: 320px;
                 padding: 20px;
                 box-sizing: border-box;
                 box-shadow: 0 40px 80px rgba(0,0,0,0.15);
@@ -275,10 +276,11 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
               .header-actions {
                 display: flex;
                 flex-direction: column;
-                gap: 20px;
+                gap: 12px;
                 align-items: center;
-                margin-top: -4px;
-                margin-right: -4px;
+                position: absolute;
+                top: 20px;
+                right: 20px;
               }
               .header-actions .icon-btn {
                 background: none;
@@ -330,7 +332,7 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
               .status-tag-box {
                 background: #F2F2F2;
                 padding: 6px 10px;
-                border-radius: 4px;
+                border-radius: 0;
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
@@ -342,7 +344,7 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
                 width: 6px;
                 height: 6px;
                 background: #4CC366;
-                border-radius: 1px;
+                border-radius: 0;
               }
               .footer-right {
                 text-align: right;
@@ -353,7 +355,7 @@ export class OnemapsLibComponent implements AfterViewInit, OnDestroy {
               }
               .action-bar-island {
                 background: #242424;
-                border-radius: 4px;
+                border-radius: 0;
                 display: flex;
                 padding: 8px 16px;
                 gap: 24px;

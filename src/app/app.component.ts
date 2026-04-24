@@ -157,12 +157,29 @@ import maplibregl from 'maplibre-gl';
           </div>
         </div>
         
-        <h1 class="panel-title">La Salle<br><span class="title-light">23-001</span></h1>
+        <h1 class="panel-title">
+          {{ selectedFeature?.properties?.name || 'La Salle' }}<br>
+          <span class="title-light">{{ selectedFeature?.properties?.id || '23-001' }}</span>
+        </h1>
         
         <div class="legend-tags">
           <div class="legend-item"><span>Owned</span><div class="dot blue"></div></div>
           <div class="legend-item"><span>RI</span><div class="dot orange"></div></div>
           <div class="legend-item"><span>Held by Production</span><div class="dot green"></div></div>
+        </div>
+
+        <!-- New Tabs Section -->
+        <div class="sidebar-tabs-container">
+          <div class="sidebar-tab active">Properties</div>
+          <div class="sidebar-tab">Insights</div>
+          <div class="sidebar-tab">History</div>
+        </div>
+
+        <div class="dynamic-properties-list" *ngIf="selectedFeature">
+          <div class="prop-item" *ngFor="let prop of selectedFeature.properties | keyvalue">
+            <span class="prop-label">{{ prop.key }}</span>
+            <span class="prop-value">{{ prop.value }}</span>
+          </div>
         </div>
         
         <div class="stats-row" style="margin-top: 40px;">
@@ -199,26 +216,36 @@ import maplibregl from 'maplibre-gl';
               <span class="lease-info">1 active lease</span>
             </div>
             
-            <div class="depth-chart">
-              <div class="depth-line top"></div>
-              <div class="depth-marker top-marker">
-                <span class="depth-label">Depth</span>
-                <span class="depth-value">5,000 <span class="unit">ft</span></span>
+            <div class="depth-chart-v2">
+              <div class="scale-container">
+                <div class="scale-label-row">
+                  <span>{{ selectedFeature?.properties?.total_depth || '3,000' }}</span>
+                  <span>{{ (selectedFeature?.properties?.total_depth / 1.5).toFixed(0) || '2,000' }}</span>
+                  <span>{{ (selectedFeature?.properties?.total_depth / 3).toFixed(0) || '1,000' }}</span>
+                  <span>0</span>
+                </div>
+                <div class="scale-line">
+                  <div class="tick"></div>
+                  <div class="tick"></div>
+                  <div class="tick"></div>
+                  <div class="tick"></div>
+                </div>
               </div>
               
-              <div class="depth-line bottom"></div>
-              <div class="depth-marker bottom-marker">
-                <span class="depth-label">Depth</span>
-                <span class="depth-value">15,000 <span class="unit">ft</span></span>
+              <div class="depth-profile-graph">
+                 <svg width="100%" height="80" viewBox="0 0 300 80" preserveAspectRatio="none">
+                    <path [attr.d]="getDepthPath(selectedFeature, 1)" stroke="rgba(255,255,255,0.6)" stroke-width="2" fill="none" />
+                    <path [attr.d]="getDepthPath(selectedFeature, 2)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="none" />
+                 </svg>
               </div>
             </div>
             
             <div class="orange-details">
-              <div class="detail-row"><span class="label">Code</span><span class="value">ND1- EagleFord</span></div>
-              <div class="detail-row"><span class="label">Type</span><span class="value">Royalty</span></div>
-              <div class="detail-row"><span class="label">Ownership</span><span class="value">0.7500000000</span></div>
-              <div class="detail-row"><span class="label">Net Acres</span><span class="value">480.00000000</span></div>
-              <div class="detail-row"><span class="label">Burdens</span><span class="value">No</span></div>
+              <div class="detail-row"><span class="label">Code</span><span class="value">{{ selectedFeature?.properties?.code || 'ND1- EagleFord' }}</span></div>
+              <div class="detail-row"><span class="label">Type</span><span class="value">{{ selectedFeature?.properties?.type || 'Royalty' }}</span></div>
+              <div class="detail-row"><span class="label">Ownership</span><span class="value">{{ selectedFeature?.properties?.ownership || '0.7500000000' }}</span></div>
+              <div class="detail-row"><span class="label">Net Acres</span><span class="value">{{ selectedFeature?.properties?.net_acres || '480.00' }}</span></div>
+              <div class="detail-row"><span class="label">Status</span><span class="value">{{ selectedFeature?.properties?.status || 'Active' }}</span></div>
             </div>
             
             <div class="orange-bottom-actions">
@@ -286,7 +313,7 @@ import maplibregl from 'maplibre-gl';
       width: 56px;
       height: 56px;
       background: #FAF1BC;
-      border-radius: 4px;
+      border-radius: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -345,9 +372,9 @@ import maplibregl from 'maplibre-gl';
       left: 12px;
       bottom: 12px;
       display: flex;
-      background: rgba(244, 245, 247, 0.85); /* Semi-transparent light grey */
-      backdrop-filter: blur(20px);
-      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(50px);
+      border-radius: 0;
       box-shadow: 0 12px 40px rgba(0,0,0,0.06);
     }
     
@@ -618,7 +645,7 @@ import maplibregl from 'maplibre-gl';
       right: 0;
       display: flex;
       background: #FFFFFF;
-      border-radius: 4px 0 0 4px;
+      border-radius: 0;
       overflow: hidden;
       box-shadow: -2px 4px 12px rgba(0,0,0,0.06);
     }
@@ -651,7 +678,7 @@ import maplibregl from 'maplibre-gl';
       display: flex;
       align-items: center;
       background: #FAFAFA;
-      border-radius: 4px;
+      border-radius: 0;
       padding: 6px;
       gap: 2px;
       box-shadow: 0 4px 24px rgba(0,0,0,0.1);
@@ -661,7 +688,7 @@ import maplibregl from 'maplibre-gl';
     .bottom-control-bar button {
       width: 40px;
       height: 40px;
-      border-radius: 4px;
+      border-radius: 0;
       color: #666;
       transition: all 0.2s;
     }
@@ -689,9 +716,9 @@ import maplibregl from 'maplibre-gl';
       right: 12px;
       bottom: 12px;
       width: 360px;
-      background: rgba(248, 248, 248, 0.9);
-      backdrop-filter: blur(20px);
-      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(50px);
+      border-radius: 0;
       display: flex;
       flex-direction: column;
       z-index: 90;
@@ -770,7 +797,7 @@ import maplibregl from 'maplibre-gl';
       background: #242424;
       color: #FFF;
       padding: 12px 20px;
-      border-radius: 4px;
+      border-radius: 0;
       font-size: 13px;
       font-weight: 500;
       transition: background 0.2s;
@@ -789,6 +816,71 @@ import maplibregl from 'maplibre-gl';
       overflow: hidden;
       display: flex;
       flex-direction: column;
+    }
+    
+    .sidebar-tabs-container {
+      display: flex;
+      margin-top: 24px;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      gap: 20px;
+    }
+    
+    .sidebar-tab {
+      padding: 10px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #888;
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .sidebar-tab.active {
+      color: #1a1a1a;
+    }
+    
+    .sidebar-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #FF5A00;
+    }
+    
+    .dynamic-properties-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    
+    .prop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(0,0,0,0.03);
+    }
+    
+    .prop-label {
+      font-size: 12px;
+      color: #666;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    
+    .prop-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a1a1a;
+      text-align: right;
+      word-break: break-all;
     }
     
     .orange-bg-lines {
@@ -913,11 +1005,11 @@ import maplibregl from 'maplibre-gl';
     }
     
     .orange-bottom-actions button:first-child {
-      border-radius: 4px 0 0 4px;
+      border-radius: 0;
     }
     
     .orange-bottom-actions button:last-child {
-      border-radius: 0 4px 4px 0;
+      border-radius: 0;
     }
     
     .orange-bottom-actions button:hover {
@@ -942,5 +1034,19 @@ export class AppComponent {
     window.addEventListener('export-geojson', (e: any) => {
       if (this.onemaps) this.onemaps.exportGeoJSON(e.detail);
     });
+  }
+
+  getDepthPath(feature: any, layer: number): string {
+    if (!feature) return layer === 1 ? "M0,40 Q75,20 150,50 T300,30" : "M0,60 Q100,40 200,70 T300,50";
+    const id = feature.properties?.id || "1";
+    const seed = id.split('').reduce((a:any, b:any) => a + b.charCodeAt(0), 0);
+    
+    if (layer === 1) {
+      const h = 20 + (seed % 40);
+      return `M0,40 Q75,${h} 150,50 T300,30`;
+    } else {
+      const h = 40 + (seed % 30);
+      return `M0,60 Q100,${h} 200,70 T300,50`;
+    }
   }
 }
